@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+
+import '../../features/common/account_security_screen.dart';
+import '../../features/common/notifications_screen.dart';
+import '../../features/common/role_selection_screen.dart';
+import '../../features/common/sign_in_screen.dart';
+import '../../features/common/splash_screen.dart';
+import '../../features/dispatcher/dispatcher_shell.dart';
+import '../../features/driver/driver_shell.dart';
+import '../../features/pharmacy/pharmacy_shell.dart';
+import '../../features/warehouse/warehouse_shell.dart';
+import '../../models/role.dart';
+import '../widgets/screen_stub.dart';
+import 'app_routes.dart';
+
+/// Routing. Named routes; unknown → stub; back navigation preserved.
+/// Base scaffolding wires common screens + role shells; remaining screens are
+/// registered as stubs for the team to implement (see 1.3 mapping).
+abstract final class AppRouter {
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final String name = settings.name ?? AppRoutes.splash;
+
+    switch (name) {
+      // Common
+      case AppRoutes.splash:
+        return _page(const SplashScreen(), settings);
+      case AppRoutes.signIn:
+        return _page(const SignInScreen(), settings);
+      case AppRoutes.roleSelection:
+        return _page(const RoleSelectionScreen(), settings);
+      case AppRoutes.notifications:
+        return _page(const NotificationsScreen(), settings);
+      case AppRoutes.account:
+        return _page(const AccountSecurityScreen(), settings);
+
+      // Role shells (each builds its screens; base registers dashboards).
+      case AppRoutes.pharmacyDashboard:
+        return _page(const PharmacyShell(), settings);
+      case AppRoutes.warehouseDashboard:
+        return _page(const WarehouseShell(), settings);
+      case AppRoutes.dispatcherFleet:
+        return _page(const DispatcherShell(), settings);
+      case AppRoutes.driverDashboard:
+        return _page(const DriverShell(), settings);
+    }
+
+    // Registered-but-not-yet-implemented screens → titled stub (no crash).
+    if (AppRoutes.allScreens.contains(name)) {
+      return _page(ScreenStub(title: _titleFor(name)), settings);
+    }
+    return _page(ScreenStub(title: 'Not found', unknown: name), settings);
+  }
+
+  static MaterialPageRoute<dynamic> _page(Widget child, RouteSettings s) =>
+      MaterialPageRoute<dynamic>(settings: s, builder: (_) => child);
+
+  static String _titleFor(String route) => route
+      .split('/')
+      .where((p) => p.isNotEmpty)
+      .map((p) => p.replaceAll('-', ' '))
+      .join(' · ');
+
+  /// Route into a role dashboard (screen 03).
+  static String dashboardFor(Role role) => switch (role) {
+        Role.pharmacyManager => AppRoutes.pharmacyDashboard,
+        Role.warehouseAdmin => AppRoutes.warehouseDashboard,
+        Role.dispatcher => AppRoutes.dispatcherFleet,
+        Role.driver => AppRoutes.driverDashboard,
+      };
+}
