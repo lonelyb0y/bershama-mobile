@@ -67,7 +67,11 @@ class Order {
 
 /// Medicine order line.
 class OrderItem {
-  const OrderItem({required this.medicineName, required this.packs, this.dosage = ''});
+  const OrderItem({
+    required this.medicineName,
+    required this.packs,
+    this.dosage = '',
+  });
   final String medicineName;
   final int packs;
   final String dosage;

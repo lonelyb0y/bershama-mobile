@@ -1,10 +1,27 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/mock/mock_medicines.dart';
 import '../models/medicine.dart';
 
 /// Cart state (screen 09). In-memory only; no DB. Quantity min 1; totals EGP.
 class CartNotifier extends ChangeNotifier {
   final Map<String, CartEntry> _entries = <String, CartEntry>{};
+
+  /// Seed the Figma demo cart: Panadol 20 (EGP 840) + Augmentin 10
+  /// (EGP 2,250) + Glucophage 15 (EGP 900) = 45 packs, EGP 3990 + EGP 60
+  /// delivery = EGP 4,050 (Figma screens 09/10).
+  void seedDemo() {
+    if (_entries.isNotEmpty) return;
+    for (final m in mockMedicines.take(3)) {
+      final packs = switch (m.id) {
+        'PND-500-24' => 20,
+        'AUG-1G-14' => 10,
+        _ => 15,
+      };
+      _entries[m.id] = CartEntry(medicine: m, packs: packs);
+    }
+    notifyListeners();
+  }
 
   int get lineCount => _entries.length;
   int get totalPacks => _entries.values.fold(0, (s, e) => s + e.packs);

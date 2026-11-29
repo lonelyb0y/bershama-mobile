@@ -1,44 +1,41 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
-import '../../core/widgets/app_logo.dart';
 
-/// 01 Branded splash. BERSHAMA → secure entry. `Continue` → 02.
+/// 01 Branded splash. Image from `00 Start Screen.svg` (Figma export).
+/// `Continue` → 02.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenInset),
-          child: Column(
-            children: <Widget>[
-              const Spacer(),
-              const AppLogo(height: 56),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                AppConstants.tagline,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const Spacer(),
-              AppButton(
-                label: 'Continue',
-                onPressed: () =>
-                    Navigator.of(context).pushReplacementNamed(AppRoutes.signIn),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Image.asset(
+            'assets/images/figma-export/start-screen.png',
+            fit: BoxFit.cover, // real Figma start-screen art
+            errorBuilder: (context, error, stack) =>
+                const ColoredBox(color: Color(0xFF071329)),
           ),
-        ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.screenInset),
+                child: AppButton(
+                  label: 'Continue',
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pushReplacementNamed(AppRoutes.signIn),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -17,8 +17,14 @@ void main() {
     final repo = MedicineRepository();
     final res = await repo.search('Panadol');
     expect(res, isNotEmpty);
-    expect(res.every((m) => m.name.toLowerCase().contains('panadol') ||
-        m.sku.toLowerCase().contains('panadol')), isTrue);
+    expect(
+      res.every(
+        (m) =>
+            m.name.toLowerCase().contains('panadol') ||
+            m.sku.toLowerCase().contains('panadol'),
+      ),
+      isTrue,
+    );
     expect(await repo.search('zzz-no-match'), isEmpty);
   });
 

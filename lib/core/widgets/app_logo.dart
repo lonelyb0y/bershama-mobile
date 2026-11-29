@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
 
-/// Bershama logo. Original pixels · proportional crop · do not redraw.
-/// Falls back to a text wordmark until the asset is dropped in.
+/// Bershama logo. Uses the real logo exported from the Figma SVG
+/// (`00 Start Screen` / `01 Common · 02 Sign in`), proportional crop only,
+/// never redrawn. Fallback text if asset is missing.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.height = 32});
 
@@ -19,10 +20,10 @@ class AppLogo extends StatelessWidget {
       errorBuilder: (context, error, stack) => Text(
         AppConstants.appName.toUpperCase(),
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primaryBlue,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
+          color: AppColors.primaryBlue,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+        ),
       ),
     );
   }

@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/app_snack_bar.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/figma_screen_scaffold.dart';
 
-/// 02 Sign in. Form validation; **demo/mock auth, no backend**; demo accounts;
-/// `Sign in securely` → 03. Signed out → here from 05.
+/// 02 Sign in. Figma `11:11507`: dark `#040B1A` hero, Bershama logo,
+/// email + password, remember me, forgot password, "Explore the demo workspace".
+/// Form validation; demo mode; no backend.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -19,6 +23,15 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _remember = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Figma demo account (no secrets stored).
+    _email.text = 'mariam.adel@alshifa.example';
+    _password.text = 'demo1234';
+  }
 
   @override
   void dispose() {
@@ -30,70 +43,112 @@ class _SignInScreenState extends State<SignInScreen> {
   String? _emailValidator(String? v) {
     final s = (v ?? '').trim();
     if (s.isEmpty) return 'Work email is required.';
-    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s);
-    return ok ? null : 'Enter a valid email.';
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)
+        ? null
+        : 'Enter a valid email.';
   }
 
   String? _passwordValidator(String? v) {
     final s = v ?? '';
     if (s.isEmpty) return 'Password is required.';
-    if (s.length < 6) return 'Password must be at least 6 characters.';
-    return null;
+    return s.length < 6 ? 'Password must be at least 6 characters.' : null;
   }
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    // No backend; demo. Do not persist secrets.
-    Navigator.of(context).pushReplacementNamed(AppRoutes.roleSelection);
-  }
-
-  void _demo() {
-    // Demo mode: prefill + go straight to role selection.
     Navigator.of(context).pushReplacementNamed(AppRoutes.roleSelection);
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.screenInset),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                const SizedBox(height: AppSpacing.xxl),
-                const Center(child: AppLogo(height: 48)),
-                const SizedBox(height: AppSpacing.xxl),
-                Text('Sign in', style: theme.textTheme.titleLarge),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'Work email',
-                  hint: 'mariam.adel@alshifa.example',
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: _emailValidator,
+    return FigmaScreenScaffold(
+      heroColor: AppColors.deepNavy,
+      eyebrow: 'BERSHAMA · SECURE ACCESS',
+      title: 'Welcome to BERSHAMA',
+      subtitle: 'Your supply chain, securely connected.',
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenInset,
+          AppSpacing.lg,
+          AppSpacing.screenInset,
+          AppSpacing.xl,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Center(child: AppLogo(height: 48)),
+              const SizedBox(height: AppSpacing.xl),
+              Text('Sign in', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.lg),
+              AppTextField(
+                label: 'Work email',
+                hint: 'mariam.adel@alshifa.example',
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                validator: _emailValidator,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppTextField(
+                label: 'Password',
+                controller: _password,
+                obscureText: true,
+                validator: _passwordValidator,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: <Widget>[
+                  Checkbox(
+                    value: _remember,
+                    onChanged: (v) => setState(() => _remember = v ?? false),
+                  ),
+                  const Text(
+                    'Remember me',
+                    style: TextStyle(fontSize: 14, color: AppColors.ink),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => showAppSnackBar(
+                      context,
+                      'Demo mode: password reset is not available.',
+                    ),
+                    child: const Text('Forgot password?'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(label: 'Sign in securely', onPressed: _submit),
+              const SizedBox(height: AppSpacing.xl),
+              const Text(
+                'Explore the demo workspace',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: 'Password',
-                  controller: _password,
-                  obscureText: true,
-                  validator: _passwordValidator,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              const Text(
+                'Populated training account. No real business or patient data.',
+                style: TextStyle(fontSize: 14, color: AppColors.slate),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: 'Continue as demo',
+                variant: AppButtonVariant.secondary,
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pushReplacementNamed(AppRoutes.roleSelection),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const Center(
+                child: Text(
+                  'Encrypted access · Organization-managed accounts',
+                  style: TextStyle(fontSize: 12, color: AppColors.slate),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                AppButton(label: 'Sign in securely', onPressed: _submit),
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(label: 'Demo', variant: AppButtonVariant.secondary, onPressed: _demo),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  'Demo mode · no backend · pick a role next.',
-                  style: theme.textTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

@@ -22,10 +22,12 @@ class MedicineRepository {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return fetchAll();
     return mockMedicines
-        .where((m) =>
-            m.name.toLowerCase().contains(q) ||
-            m.sku.toLowerCase().contains(q) ||
-            m.dosage.toLowerCase().contains(q))
+        .where(
+          (m) =>
+              m.name.toLowerCase().contains(q) ||
+              m.sku.toLowerCase().contains(q) ||
+              m.dosage.toLowerCase().contains(q),
+        )
         .toList(growable: false);
   }
 }

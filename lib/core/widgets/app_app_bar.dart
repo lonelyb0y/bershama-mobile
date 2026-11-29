@@ -4,7 +4,12 @@ import '../../core/routes/app_routes.dart';
 
 /// Reusable app bar. Notification **bell → /notifications** from any role.
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const AppAppBar({super.key, required this.title, this.actions, this.showBell = true});
+  const AppAppBar({
+    super.key,
+    required this.title,
+    this.actions,
+    this.showBell = true,
+  });
 
   final String title;
   final List<Widget>? actions;
@@ -23,7 +28,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
           IconButton(
             icon: const Icon(Icons.notifications_none),
             tooltip: 'Notifications',
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.notifications),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.notifications),
           ),
       ],
     );

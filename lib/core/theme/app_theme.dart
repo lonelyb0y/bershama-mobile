@@ -15,8 +15,9 @@ abstract final class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final bool isDark = brightness == Brightness.dark;
 
-    final Color background =
-        isDark ? AppColors.darkBlue : AppColors.lightBackground;
+    final Color background = isDark
+        ? AppColors.darkBlue
+        : AppColors.lightBackground;
     final Color surface = isDark ? AppColors.navy : AppColors.white;
     final Color onSurface = isDark ? AppColors.white : AppColors.navy;
 
@@ -128,7 +129,9 @@ abstract final class AppTheme {
       dividerTheme: const DividerThemeData(color: AppColors.disabled, space: 1),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.navy,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: AppColors.white),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: AppColors.white,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -153,6 +156,8 @@ class _BershamaElevation extends ThemeExtension<_BershamaElevation> {
       _BershamaElevation(level1: level1 ?? this.level1);
 
   @override
-  _BershamaElevation lerp(ThemeExtension<_BershamaElevation>? other, double t) =>
-      this;
+  _BershamaElevation lerp(
+    ThemeExtension<_BershamaElevation>? other,
+    double t,
+  ) => this;
 }

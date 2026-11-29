@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('defines exactly the 30 Figma screens', () {
     expect(AppRoutes.allScreens.length, 30);
-    expect(AppRoutes.allScreens.toSet().length, 30, reason: 'no duplicate routes');
+    expect(
+      AppRoutes.allScreens.toSet().length,
+      30,
+      reason: 'no duplicate routes',
+    );
   });
 
   test('common entry routes', () {

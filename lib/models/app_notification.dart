@@ -15,10 +15,10 @@ class AppNotification {
   final bool read;
 
   AppNotification copyWith({bool? read}) => AppNotification(
-        id: id,
-        title: title,
-        body: body,
-        timeLabel: timeLabel,
-        read: read ?? this.read,
-      );
+    id: id,
+    title: title,
+    body: body,
+    timeLabel: timeLabel,
+    read: read ?? this.read,
+  );
 }

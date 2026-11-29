@@ -4,7 +4,11 @@ import '../theme/app_colors.dart';
 
 /// Status chip. Status ALWAYS includes text, never color alone (Figma).
 class StatusChip extends StatelessWidget {
-  const StatusChip({super.key, required this.label, this.color = AppColors.pending});
+  const StatusChip({
+    super.key,
+    required this.label,
+    this.color = AppColors.pending,
+  });
 
   final String label;
   final Color color;
@@ -20,10 +24,8 @@ class StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

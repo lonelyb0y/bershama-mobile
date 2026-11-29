@@ -16,8 +16,15 @@ class BershamaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<SessionNotifier>(create: (_) => SessionNotifier()),
-        ChangeNotifierProvider<CartNotifier>(create: (_) => CartNotifier()),
+        ChangeNotifierProvider<SessionNotifier>(
+          create: (_) => SessionNotifier(),
+        ),
+        ChangeNotifierProvider<CartNotifier>(
+          create: (_) {
+            final cart = CartNotifier()..seedDemo();
+            return cart;
+          },
+        ),
       ],
       child: Consumer<SessionNotifier>(
         builder: (context, session, _) {

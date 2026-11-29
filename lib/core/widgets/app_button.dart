@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 /// Reusable 48 px action button. Primary (default) / secondary. Disabled when
 /// [onPressed] is null. Optional loading. (2.4)
 class AppButton extends StatelessWidget {
@@ -31,24 +30,29 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              if (icon != null) ...<Widget>[Icon(icon, size: 18), const SizedBox(width: 8)],
+              if (icon != null) ...<Widget>[
+                Icon(icon, size: 18),
+                const SizedBox(width: 8),
+              ],
               Flexible(child: Text(label, textAlign: TextAlign.center)),
             ],
           );
 
-    const style = ButtonStyle(minimumSize: WidgetStatePropertyAll<Size>(Size(48, 48)));
+    const style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll<Size>(Size(48, 48)),
+    );
 
     return switch (variant) {
       AppButtonVariant.primary => ElevatedButton(
-          onPressed: loading ? null : onPressed,
-          style: style,
-          child: child,
-        ),
+        onPressed: loading ? null : onPressed,
+        style: style,
+        child: child,
+      ),
       AppButtonVariant.secondary => OutlinedButton(
-          onPressed: loading ? null : onPressed,
-          style: style,
-          child: child,
-        ),
+        onPressed: loading ? null : onPressed,
+        style: style,
+        child: child,
+      ),
     };
   }
 }

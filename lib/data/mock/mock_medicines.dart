@@ -1,6 +1,8 @@
 import '../../models/medicine.dart';
 
-/// Static dummy medicine catalog (no DB/API). Values reflect Figma samples.
+/// Static dummy medicine catalog. Copy/prices/stock verbatim from Figma
+/// `02 Pharmacy · 07 Medicine catalog` + `08 Medicine detail` + `16 Batch & FEFO`.
+/// Photos are real image assets extracted from the Figma SVG export.
 const List<Medicine> mockMedicines = <Medicine>[
   Medicine(
     id: 'PND-500-24',
@@ -12,20 +14,50 @@ const List<Medicine> mockMedicines = <Medicine>[
     availablePacks: 1280,
     reservedPacks: 240,
     earliestExpiry: '31 Aug 2028',
-    lot: 'A123',
+    lot: 'PND-2608',
     packLabel: '24 tablets',
+    photoAsset: 'assets/images/figma-export/medicine-catalog-0.jpg',
+  ),
+  Medicine(
+    id: 'AUG-1G-14',
+    name: 'Augmentin',
+    dosage: '1 g · 14 tablets',
+    sku: 'AUG-1G-14',
+    bin: 'B-01-04',
+    unitPriceEgp: 225,
+    availablePacks: 420,
+    reservedPacks: 60,
+    earliestExpiry: 'Apr 2028',
+    lot: 'AUG-2604',
+    packLabel: '14 tablets',
+    fefoEligible: true,
+    photoAsset: 'assets/images/figma-export/medicine-catalog-1.jpg',
+  ),
+  Medicine(
+    id: 'GLU-500-50',
+    name: 'Glucophage',
+    dosage: '500 mg · 50 tablets',
+    sku: 'GLU-500-50',
+    bin: 'A-05-01',
+    unitPriceEgp: 60,
+    availablePacks: 960,
+    reservedPacks: 90,
+    earliestExpiry: 'Oct 2028',
+    lot: 'GLU-2610',
+    packLabel: '50 tablets',
+    photoAsset: 'assets/images/figma-export/medicine-catalog-2.jpg',
   ),
   Medicine(
     id: 'AMX-500-21',
     name: 'Amoxicillin',
     dosage: '500 mg · 21 capsules',
     sku: 'AMX-500-21',
-    bin: 'B-01-04',
+    bin: 'B-02-01',
     unitPriceEgp: 55,
     availablePacks: 640,
     reservedPacks: 80,
     earliestExpiry: '15 Feb 2027',
-    lot: 'B456',
+    lot: 'AMX-2602',
   ),
   Medicine(
     id: 'IBP-400-10',
@@ -37,7 +69,7 @@ const List<Medicine> mockMedicines = <Medicine>[
     availablePacks: 2100,
     reservedPacks: 100,
     earliestExpiry: '01 Dec 2027',
-    lot: 'C789',
+    lot: 'IBP-2712',
   ),
   Medicine(
     id: 'MET-850-30',
@@ -49,7 +81,7 @@ const List<Medicine> mockMedicines = <Medicine>[
     availablePacks: 980,
     reservedPacks: 150,
     earliestExpiry: '20 Sep 2028',
-    lot: 'D012',
+    lot: 'MET-2809',
   ),
   Medicine(
     id: 'OMP-20-14',
@@ -61,7 +93,7 @@ const List<Medicine> mockMedicines = <Medicine>[
     availablePacks: 720,
     reservedPacks: 60,
     earliestExpiry: '05 Jul 2027',
-    lot: 'E345',
+    lot: 'OMP-2707',
   ),
   Medicine(
     id: 'CET-10-10',
@@ -73,30 +105,6 @@ const List<Medicine> mockMedicines = <Medicine>[
     availablePacks: 1500,
     reservedPacks: 200,
     earliestExpiry: '12 Jan 2028',
-    lot: 'F678',
-  ),
-  Medicine(
-    id: 'AML-5-30',
-    name: 'Amlodipine',
-    dosage: '5 mg · 30 tablets',
-    sku: 'AML-5-30',
-    bin: 'C-01-05',
-    unitPriceEgp: 33,
-    availablePacks: 860,
-    reservedPacks: 90,
-    earliestExpiry: '28 Oct 2028',
-    lot: 'G901',
-  ),
-  Medicine(
-    id: 'AZT-500-6',
-    name: 'Azithromycin',
-    dosage: '500 mg · 6 tablets',
-    sku: 'AZT-500-6',
-    bin: 'B-02-02',
-    unitPriceEgp: 88,
-    availablePacks: 320,
-    reservedPacks: 40,
-    earliestExpiry: '03 Mar 2027',
-    lot: 'H234',
+    lot: 'CET-2801',
   ),
 ];

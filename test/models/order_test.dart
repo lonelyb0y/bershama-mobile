@@ -14,11 +14,21 @@ void main() {
     expect(o.id, '#BS-261104-0842');
     expect(o.status, OrderStatus.inTransit);
     expect(o.totalEgp, 4050);
-    expect(o.copyWith(status: OrderStatus.delivered).status, OrderStatus.delivered);
+    expect(
+      o.copyWith(status: OrderStatus.delivered).status,
+      OrderStatus.delivered,
+    );
   });
 
-  test('order lifecycle order is Submitted -> Prepared -> Dispatched -> Delivered', () {
-    expect(OrderLifecycle.values.map((e) => e.name).toList(),
-        ['submitted', 'prepared', 'dispatched', 'delivered']);
-  });
+  test(
+    'order lifecycle order is Submitted -> Prepared -> Dispatched -> Delivered',
+    () {
+      expect(OrderLifecycle.values.map((e) => e.name).toList(), [
+        'submitted',
+        'prepared',
+        'dispatched',
+        'delivered',
+      ]);
+    },
+  );
 }

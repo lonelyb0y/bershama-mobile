@@ -31,4 +31,16 @@ abstract final class AppColors {
   static const Color delivered = Color(0xFF197363);
   static const Color exception = Color(0xFFB3494D);
   static const Color pending = Color(0xFF9AA7B8);
+
+  // ---- Additional colors actually used by the Figma mobile screens ----
+  static const Color deepNavy = Color(0xFF040B1A); // hero background base
+  static const Color ink = Color(0xFF14243D); // primary text on white cards
+  static const Color slate = Color(0xFF65758B); // metadata / secondary text
+  static const Color heroSubtitle = Color(0xFFBED2EC); // subtitle on dark hero
+  static const Color heroDate = Color(0xFFA6B6CF); // date on dark hero
+  static const Color surfaceMuted = Color(0xFFE8EEF3);
+  static const Color infoTint = Color(0xFFEAF2FC);
+  static const Color warning = Color(0xFF956219);
+  static const Color warningTint = Color(0xFFFFF3DE);
+  static const Color successTint = Color(0xFFE9F5F0);
 }

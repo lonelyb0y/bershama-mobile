@@ -43,6 +43,12 @@ flutter test                # all green
 flutter build apk --debug   # or `flutter build appbundle`
 ```
 
+## Figma assets & fidelity
+
+- Real screen exports: `docs/screenshots/design/` (30 PNGs) + mapping table in `docs/screenshots/README.md` (design vs app for §1.3).
+- Real images extracted from your SVG export: `assets/images/figma-export/` (start screen, sign-in background, medicine/cart/design-system photos) + `assets/images/bershama_logo.png` (do not redraw; proportional crop).
+- Exact Figma geometry/colors/copy and the honest limits: `docs/FIGMA_FIDELITY.md`.
+
 ## Base status
 
 Scaffolding + design system + routing + reusable widgets + models + mock repository + Provider + light/dark + splash→sign-in→role→dashboard + shared screens are implemented and verified (`flutter analyze` clean, `flutter test` green, `flutter build apk` succeeds). Screens **01–05** + role dashboards are real; **screens 06–30** are registered routes with titled stubs for the team to implement per the plan's **1.3 screen mapping** (every route name + Figma node id + intended navigation in the team plan). No hard-coded colors/font sizes; no backend; no APIs.

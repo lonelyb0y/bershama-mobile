@@ -62,9 +62,9 @@ abstract final class AppRouter {
 
   /// Route into a role dashboard (screen 03).
   static String dashboardFor(Role role) => switch (role) {
-        Role.pharmacyManager => AppRoutes.pharmacyDashboard,
-        Role.warehouseAdmin => AppRoutes.warehouseDashboard,
-        Role.dispatcher => AppRoutes.dispatcherFleet,
-        Role.driver => AppRoutes.driverDashboard,
-      };
+    Role.pharmacyManager => AppRoutes.pharmacyDashboard,
+    Role.warehouseAdmin => AppRoutes.warehouseDashboard,
+    Role.dispatcher => AppRoutes.dispatcherFleet,
+    Role.driver => AppRoutes.driverDashboard,
+  };
 }

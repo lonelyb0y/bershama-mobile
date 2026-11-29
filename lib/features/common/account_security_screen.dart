@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/app_app_bar.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/figma_screen_scaffold.dart';
 import '../../state/session_notifier.dart';
 
-/// 05 Account & security. Shared from Account tab. Theme toggle (B.3).
-/// **Sign out → 02**.
+/// 05 Account & security. Copy from Figma `11:11698`. Theme toggle + sign out.
 class AccountSecurityScreen extends StatelessWidget {
   const AccountSecurityScreen({super.key});
 
@@ -18,10 +18,17 @@ class AccountSecurityScreen extends StatelessWidget {
     final session = context.watch<SessionNotifier>();
     final user = session.user;
 
-    return Scaffold(
-      appBar: const AppAppBar(title: 'Account & security'),
+    return FigmaScreenScaffold(
+      eyebrow: 'PHARMACY · DEMO WORKSPACE',
+      title: 'Account & security',
+      subtitle: 'Manage your professional workspace',
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenInset),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenInset,
+          AppSpacing.lg,
+          AppSpacing.screenInset,
+          AppSpacing.xl,
+        ),
         children: <Widget>[
           AppCard(
             child: Row(
@@ -32,32 +39,78 @@ class AccountSecurityScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(user?.name ?? 'Demo user', style: theme.textTheme.titleMedium),
-                      Text(user?.email ?? 'demo@bershama.example', style: theme.textTheme.bodySmall),
-                      Text(user?.role.title ?? '', style: theme.textTheme.labelSmall),
+                      Text(
+                        user?.name ?? 'Dr. Mariam Adel',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        'Pharmacy Manager · Al Shifa Pharmacy',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const Text(
+                        'mariam.adel@alshifa.example',
+                        style: TextStyle(fontSize: 14, color: AppColors.slate),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      const Row(
+                        children: <Widget>[
+                          _Tag(
+                            label: 'Verified account',
+                            color: AppColors.delivered,
+                          ),
+                          SizedBox(width: AppSpacing.sm),
+                          _Tag(
+                            label: 'Demo profile',
+                            color: AppColors.primaryBlue,
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          AppCard(
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Dark theme'),
-              subtitle: const Text('Light / dark (B.3)'),
-              value: session.themeMode == ThemeMode.dark,
-              onChanged: session.toggleDark,
+          const SizedBox(height: AppSpacing.xl),
+          Text('Security', style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.md),
+          const AppCard(
+            child: Column(
+              children: <Widget>[
+                _Row(title: 'Password', subtitle: 'Last changed 21 Oct 2026'),
+                Divider(height: AppSpacing.xl),
+                _Row(
+                  title: 'Two-step verification',
+                  subtitle: 'Authenticator app',
+                  trailing: _Tag(label: 'Enabled', color: AppColors.delivered),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          const AppCard(
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.lock_outline),
-              title: Text('Security'),
-              subtitle: Text('Demo account · no backend'),
+          const SizedBox(height: AppSpacing.xl),
+          Text('Workspace preferences', style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            child: Column(
+              children: <Widget>[
+                const _Row(
+                  title: 'Language',
+                  subtitle: 'English · Egypt (EGP)',
+                ),
+                const Divider(height: AppSpacing.xl),
+                const _Row(
+                  title: 'Notification preferences',
+                  subtitle: 'Order and stock updates',
+                ),
+                const Divider(height: AppSpacing.xl),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Dark theme'),
+                  subtitle: const Text('Light / dark (B.3)'),
+                  value: session.themeMode == ThemeMode.dark,
+                  onChanged: session.toggleDark,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -66,14 +119,66 @@ class AccountSecurityScreen extends StatelessWidget {
             label: const Text('Sign out'),
             onPressed: () {
               context.read<SessionNotifier>().signOut();
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                AppRoutes.signIn,
-                (_) => false,
-              );
+              Navigator.of(context)
+                  .pushNamedAndRemoveUntil(AppRoutes.signIn, (_) => false);
             },
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.title, required this.subtitle, this.trailing});
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(fontSize: 14, color: AppColors.slate),
+              ),
+            ],
+          ),
+        ),
+        ?trailing,
+      ],
     );
   }
 }

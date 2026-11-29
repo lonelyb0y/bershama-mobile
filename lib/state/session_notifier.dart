@@ -29,5 +29,6 @@ class SessionNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleDark(bool dark) => setThemeMode(dark ? ThemeMode.dark : ThemeMode.light);
+  void toggleDark(bool dark) =>
+      setThemeMode(dark ? ThemeMode.dark : ThemeMode.light);
 }
