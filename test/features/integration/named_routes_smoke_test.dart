@@ -57,7 +57,7 @@ void main() {
       AppRoutes.roleSelection,
       RoleSelectionScreen,
       'Choose your workspace',
-      back: false,
+      back: true,
     ),
     const _Screen(
       AppRoutes.notifications,

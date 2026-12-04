@@ -35,6 +35,7 @@ class RoleSelectionScreen extends StatelessWidget {
       eyebrow: 'COMMON · DEMO WORKSPACE',
       title: 'Choose your workspace',
       subtitle: 'One connected operation. Four focused roles.',
+      showBack: true,
       body: Column(
         children: <Widget>[
           Padding(

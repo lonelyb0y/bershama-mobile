@@ -87,4 +87,96 @@ void main() {
       expect(account.read<OrderRepository>(), same(repo));
     },
   );
+
+  testWidgets('compact chooser reaches Driver and root chooser has no Back', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const BershamaApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open demo accounts'));
+    await tester.pumpAndSettle();
+    // Splash remains beneath the chooser, so this is a cancellable route.
+    expect(find.byTooltip('Back'), findsOneWidget);
+    final driver = find.text('Delivery Driver');
+    await tester.scrollUntilVisible(driver, 100);
+    final driverCard = find.ancestor(
+      of: driver,
+      matching: find.byType(InkWell),
+    );
+    await tester.ensureVisible(driverCard);
+    await tester.pumpAndSettle();
+    await tester.tap(driverCard);
+    await tester.pumpAndSettle();
+    expect(
+      tester.element(find.text('Account')).read<SessionNotifier>().user,
+      mockUsers.last,
+    );
+    expect(
+      Navigator.of(tester.element(find.text('Account'))).canPop(),
+      isFalse,
+    );
+  });
+
+  testWidgets(
+    'nested switch can cancel, then switch roles twice without stale stack',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(const BershamaApp());
+      await tester.pumpAndSettle();
+      final repo = tester
+          .element(find.text('Continue'))
+          .read<OrderRepository>();
+      await tester.tap(find.text('Open demo accounts'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pharmacy Manager'));
+      await tester.pumpAndSettle();
+      final accountTab = find.text('Account');
+      await tester.tap(accountTab);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Switch demo workspace'), 100);
+      await tester.tap(find.text('Switch demo workspace'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Back'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(accountTab, findsOneWidget);
+      expect(
+        tester.element(accountTab).read<SessionNotifier>().user,
+        mockUsers.first,
+      );
+
+      await tester.tap(accountTab);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Switch demo workspace'), 100);
+      await tester.tap(find.text('Switch demo workspace'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Delivery Driver'), 100);
+      await tester.tap(find.text('Delivery Driver'));
+      await tester.pumpAndSettle();
+      final dashboard = tester.element(find.text('Account'));
+      expect(dashboard.read<SessionNotifier>().user, mockUsers.last);
+      expect(Navigator.of(dashboard).canPop(), isFalse);
+      expect(dashboard.read<OrderRepository>(), same(repo));
+      expect(dashboard.read<SessionNotifier>().themeMode, ThemeMode.light);
+
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Switch demo workspace'), 100);
+      await tester.tap(find.text('Switch demo workspace'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Logistics Dispatcher'));
+      await tester.pumpAndSettle();
+      final switchedDashboard = tester.element(find.text('Account'));
+      expect(switchedDashboard.read<SessionNotifier>().user, mockUsers[2]);
+      expect(Navigator.of(switchedDashboard).canPop(), isFalse);
+      expect(switchedDashboard.read<OrderRepository>(), same(repo));
+    },
+  );
 }
