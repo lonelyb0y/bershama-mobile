@@ -27,8 +27,8 @@ void main() {
         'submitted',
         'prepared',
         'dispatched',
-         'delivered',
-         'problemReported',
+        'delivered',
+        'problemReported',
       ]);
     },
   );
