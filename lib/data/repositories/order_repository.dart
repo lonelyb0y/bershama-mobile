@@ -10,6 +10,10 @@ import '../mock/mock_orders.dart';
 class OrderRepository extends ChangeNotifier {
   static const _demoId = AppConstants.sharedOrderId;
   static const _deliveryFeeEgp = 60;
+  // Demo estimate: 15 packs per carton (round up) and the seed's
+  // average weight per pack. No medicine-specific weights are available.
+  static const _packsPerCarton =
+      AppConstants.sharedOrderPacks ~/ AppConstants.sharedOrderCartons;
   static const _seedPacks = {
     'PND-500-24': 20,
     'AUG-1G-14': 10,
@@ -86,6 +90,10 @@ class OrderRepository extends ChangeNotifier {
       itemCount: normalized.length,
       packCount: packCount,
       totalEgp: subtotal + _deliveryFeeEgp,
+      cartons: (packCount + _packsPerCarton - 1) ~/ _packsPerCarton,
+      weightKg:
+          AppConstants.sharedOrderWeightKg *
+          (packCount / AppConstants.sharedOrderPacks),
     );
     _sharedOrder = placed;
     _linePacks = Map.unmodifiable(normalized);

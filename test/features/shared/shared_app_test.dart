@@ -1,4 +1,5 @@
 import 'package:bershama_mobile/app.dart';
+import 'package:bershama_mobile/core/constants/app_constants.dart';
 import 'package:bershama_mobile/core/routes/app_routes.dart';
 import 'package:bershama_mobile/data/repositories/order_repository.dart';
 import 'package:bershama_mobile/state/session_notifier.dart';
@@ -58,7 +59,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final accountTab = find.text('Account');
-    final dashboard = Navigator.of(tester.element(accountTab));
     expect(
       ModalRoute.of(tester.element(accountTab))?.settings.name,
       AppRoutes.driverDashboard,
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Notifications'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    dashboard.pop();
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(accountTab, findsOneWidget);
 
@@ -102,6 +102,149 @@ void main() {
     final signIn = tester.element(find.text('Welcome to BERSHAMA'));
     expect(Navigator.of(signIn).canPop(), isFalse);
     expect(signIn.read<SessionNotifier>().user, isNull);
+  });
+
+  for (final (title, route, userName) in [
+    ('Pharmacy Manager', AppRoutes.pharmacyDashboard, 'Dr. Mariam Adel'),
+    (
+      'Warehouse or Hub Administrator',
+      AppRoutes.warehouseDashboard,
+      'Omar Mostafa',
+    ),
+    ('Logistics Dispatcher', AppRoutes.dispatcherFleet, 'Salma Nabil'),
+  ]) {
+    testWidgets('$title dashboard links to account and notifications', (
+      tester,
+    ) async {
+      _setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(const BershamaApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      final signIn = find.text('Sign in securely');
+      await tester.ensureVisible(signIn);
+      await tester.tap(signIn);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(title), 100);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+
+      final accountTab = find.text('Account');
+      expect(ModalRoute.of(tester.element(accountTab))?.settings.name, route);
+      await tester.tap(accountTab);
+      await tester.pumpAndSettle();
+      expect(find.text('Account & security'), findsOneWidget);
+      expect(find.text(userName), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(accountTab, findsOneWidget);
+
+      await tester.tap(find.byTooltip('Notifications'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notifications'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(accountTab, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+    'notifications follow a live edited order, not the seed timeline',
+    (tester) async {
+      _setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(const BershamaApp());
+      await tester.pumpAndSettle();
+      final splash = tester.element(find.text('Continue'));
+      final repo = splash.read<OrderRepository>();
+      Navigator.of(splash).pushNamed(AppRoutes.notifications);
+      await tester.pumpAndSettle();
+
+      const id = AppConstants.sharedOrderId;
+      const editedPacks = {'PND-500-24': 2, 'GLU-500-50': 1};
+      final confirmed = find.text('Order confirmed');
+      final packed = find.text('Order packed and verified');
+      final shipped = find.text('Your order is on its way');
+      final seedCod = find.text('$id · EGP 4,050.00 · Cash on delivery');
+      final editedCod = find.text('$id · EGP 204.00 · Cash on delivery');
+      expect(confirmed, findsOneWidget);
+      expect(seedCod, findsOneWidget);
+      expect(packed, findsNothing);
+      expect(shipped, findsNothing);
+      expect(find.text('Batch nearing expiry'), findsOneWidget);
+      expect(find.text('Receiving complete'), findsOneWidget);
+
+      expect(
+        repo.placeDemoOrder(editedPacks, deliverySlot: 'Today'),
+        isNotNull,
+      );
+      await tester.pumpAndSettle();
+      expect(seedCod, findsNothing);
+      expect(editedCod, findsOneWidget);
+      expect(packed, findsNothing);
+
+      expect(
+        repo.completePacking(
+          id,
+          verifiedPacks: editedPacks,
+          sealsVerified: true,
+        ),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      expect(packed, findsOneWidget);
+      expect(find.text('#0842 · 3 packs in 1 carton'), findsOneWidget);
+      expect(shipped, findsNothing);
+
+      expect(repo.enqueue(id), isTrue);
+      expect(
+        repo.assign(
+          id,
+          driverId: 'Ahmed Hassan',
+          vehicleId: 'CAI-214',
+          routeId: 'CE-04',
+        ),
+        isTrue,
+      );
+      expect(repo.releaseRoute(id), isTrue);
+      await tester.pumpAndSettle();
+      expect(shipped, findsOneWidget);
+
+      expect(
+        repo.confirmDelivery(
+          id,
+          recipient: 'Demo recipient',
+          sealsVerified: true,
+          signatureConfirmed: true,
+          cashCollectedEgp: 204,
+        ),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Order delivered'), findsOneWidget);
+    },
+  );
+
+  testWidgets('notifications filters and visible back fit at 320 px', (
+    tester,
+  ) async {
+    _setViewport(tester, const Size(320, 480));
+    await tester.pumpWidget(const BershamaApp());
+    await tester.pumpAndSettle();
+    final splash = tester.element(find.text('Continue'));
+    Navigator.of(splash).pushNamed(AppRoutes.notifications);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('System').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Stock'));
+    await tester.pumpAndSettle();
+    expect(find.text('Batch nearing expiry').hitTestable(), findsOneWidget);
+    expect(find.text('Order confirmed'), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets('account hero and back stay usable on a compact viewport', (
@@ -154,4 +297,11 @@ void main() {
       expect(AppRoutes.readId(args, 'orderId'), isNull);
     }
   });
+}
+
+void _setViewport(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
 }

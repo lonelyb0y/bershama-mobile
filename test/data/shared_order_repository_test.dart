@@ -63,6 +63,8 @@ void main() {
       expect(placed.packCount, 3);
       expect(placed.itemCount, 2);
       expect(placed.totalEgp, 204);
+      expect(placed.cartons, 1);
+      expect(placed.weightKg, closeTo(0.56, 0.0001));
       expect(repo.deliverySlot, 'Today · 12:00');
       cart.clear();
       expect(repo.linePacks, {'PND-500-24': 2, 'GLU-500-50': 1});
@@ -72,9 +74,28 @@ void main() {
       expect(repo.placeDemoOrder(manifest, deliverySlot: 'Tomorrow'), isNull);
       expect(pack(), isFalse);
       expect(pack(counts: const {'GLU-500-50': 1, 'PND-500-24': 2}), isTrue);
-      expect(changes, 2);
+      expect(repo.enqueue(id), isTrue);
+      expect(assign(), isTrue);
+      expect(repo.releaseRoute(id), isTrue);
+      expect(confirm(cash: 4050), isFalse);
+      expect(repo.proof, isNull);
+      expect(changes, 5);
+      expect(confirm(cash: 204), isTrue);
+      final delivered = await repo.fetchSharedOrder();
+      expect(delivered!.id, id);
+      expect(delivered.totalEgp, 204);
+      expect(delivered.status, OrderStatus.delivered);
+      expect(delivered.lifecycle, OrderLifecycle.delivered);
+      expect(repo.proof?.cashCollectedEgp, 204);
+      expect(changes, 6);
     },
   );
+
+  test('placing the Figma cart preserves its shipment dimensions', () {
+    final order = repo.placeDemoOrder(manifest, deliverySlot: 'Today')!;
+    expect(order.cartons, 3);
+    expect(order.weightKg, 8.4);
+  });
 
   test(
     'packing, queue, assignment and release lead to a single valid proof',
