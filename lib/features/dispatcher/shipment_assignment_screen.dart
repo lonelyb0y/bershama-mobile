@@ -9,6 +9,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../models/demo_vehicle_capacity.dart';
 import 'dispatcher_ui.dart';
 
 class ShipmentAssignmentScreen extends StatefulWidget {
@@ -45,6 +46,11 @@ class _ShipmentAssignmentScreenState extends State<ShipmentAssignmentScreen> {
     if (order == null) return const DispatcherNotFound();
     final ready = canAssignShipment(repository, order);
     final text = Theme.of(context).textTheme;
+    final capacity = demoVehicleCapacities[_vehicle]!;
+    final fits = capacity.fits((
+      cartons: order.cartons,
+      weightKg: order.weightKg,
+    ));
     final defaultVehicle = _vehicle == AppConstants.sharedVehicle;
     return DispatcherPage(
       title: 'Assign shipment',
@@ -53,7 +59,7 @@ class _ShipmentAssignmentScreenState extends State<ShipmentAssignmentScreen> {
       action: ready
           ? AppButton(
               label: 'Confirm assignment to CE-04',
-              onPressed: () => _confirm(order.id),
+              onPressed: fits ? () => _confirm(order.id) : null,
             )
           : null,
       body: ListView(
@@ -92,20 +98,32 @@ class _ShipmentAssignmentScreenState extends State<ShipmentAssignmentScreen> {
                     title: '$_vehicle · Cargo van',
                     description: 'Ambient-controlled · 15–25°C',
                   ),
-                  if (defaultVehicle) ...[
+                  if (!fits)
+                    Text(
+                      '$_vehicle has room for ${capacity.freeCartons} cartons '
+                      'and ${capacity.freeKg} kg.',
+                    )
+                  else if (defaultVehicle) ...[
                     DispatcherPair(
                       'Payload after assignment',
-                      '${(60 + order.weightKg).toStringAsFixed(1)} / 500 kg',
+                      '${(capacity.loadedKg + order.weightKg).toStringAsFixed(1)}'
+                          ' / ${capacity.payloadLimitKg} kg',
                     ),
                     DispatcherPair(
                       'Carton capacity',
-                      '${16 + order.cartons} / 60 cartons',
+                      '${capacity.loadedCartons + order.cartons}'
+                          ' / ${capacity.cartonLimit} cartons',
                     ),
-                  ] else
-                    const DispatcherPair(
+                  ] else ...[
+                    DispatcherPair(
                       'Payload available before assignment',
-                      '320 kg',
+                      '${capacity.freeKg} kg',
                     ),
+                    DispatcherPair(
+                      'Cartons available before assignment',
+                      '${capacity.freeCartons} cartons',
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -128,10 +146,7 @@ class _ShipmentAssignmentScreenState extends State<ShipmentAssignmentScreen> {
             Wrap(
               spacing: AppSpacing.sm,
               children: [
-                for (final vehicle in [
-                  AppConstants.sharedVehicle,
-                  dispatcherAlternateVehicle,
-                ])
+                for (final vehicle in demoVehicleCapacities.keys)
                   ChoiceChip(
                     label: Text(vehicle),
                     labelStyle: _vehicle == vehicle
@@ -144,12 +159,15 @@ class _ShipmentAssignmentScreenState extends State<ShipmentAssignmentScreen> {
               ],
             ),
             dispatcherGap,
-            const AppCard(
+            AppCard(
               child: DispatcherDetail(
-                icon: Icons.info_outline,
-                title: 'Route compatibility checked',
-                description:
-                    'No cold-chain items. The Nasr City stop fits Cairo East.',
+                icon: fits ? Icons.info_outline : Icons.warning_amber_outlined,
+                title: fits
+                    ? 'Route compatibility checked'
+                    : 'Vehicle capacity exceeded',
+                description: fits
+                    ? 'No cold-chain items. The Nasr City stop fits Cairo East.'
+                    : 'Choose a vehicle that can carry this shipment.',
               ),
             ),
           ],

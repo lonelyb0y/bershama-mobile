@@ -23,6 +23,7 @@ class DriverCurrentStopScreen extends StatelessWidget {
     if (order == null) return const DriverDeliveryNotFound();
     final unavailable = driverDeliveryUnavailable(repository, order);
     if (unavailable != null) return unavailable;
+    final sampleForecast = repository.hasSampleDeliveryForecast;
     final text = Theme.of(context).textTheme;
 
     return DriverPage(
@@ -34,36 +35,42 @@ class DriverCurrentStopScreen extends StatelessWidget {
             openDriverOrder(context, AppRoutes.deliveryDetails, order.id),
       ),
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.darkBlue,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.turn_right, color: AppColors.cyan),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      'Continue to Abbas El Akkad Street',
-                      style: text.titleMedium?.copyWith(color: AppColors.white),
+        if (sampleForecast) ...[
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.darkBlue,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.turn_right, color: AppColors.cyan),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        'Continue to Abbas El Akkad Street',
+                        style: text.titleMedium?.copyWith(
+                          color: AppColors.white,
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Sample direction · 1.2 km to next turn',
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.heroSubtitle,
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Sample direction · 1.2 km to next turn',
-                style: text.bodySmall?.copyWith(color: AppColors.heroSubtitle),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
-        ),
-        driverGap,
+          driverGap,
+        ],
         const DriverMapBox(height: 215),
         driverGap,
         AppCard(
@@ -78,7 +85,12 @@ class DriverCurrentStopScreen extends StatelessWidget {
                 ),
                 trailing: DriverDeliveryOptions(orderId: order.id),
               ),
-              const DriverPair('Estimated arrival', '12:15 · 20 min · 6.8 km'),
+              DriverPair(
+                'Estimated arrival',
+                sampleForecast
+                    ? '12:15 · 20 min · 6.8 km'
+                    : AppConstants.etaUnavailable,
+              ),
               DriverPair('Delivery window', repository.deliverySlot),
               DriverContact(recipient: order.recipientName),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../models/demo_vehicle_capacity.dart';
 import '../../models/order.dart';
 import '../../models/order_status.dart';
 import '../mock/mock_medicines.dart';
@@ -10,10 +11,6 @@ import '../mock/mock_orders.dart';
 class OrderRepository extends ChangeNotifier {
   static const _demoId = AppConstants.sharedOrderId;
   static const _deliveryFeeEgp = 60;
-  // Demo estimate: 15 packs per carton (round up) and the seed's
-  // average weight per pack. No medicine-specific weights are available.
-  static const _packsPerCarton =
-      AppConstants.sharedOrderPacks ~/ AppConstants.sharedOrderCartons;
   static const _seedPacks = {
     'PND-500-24': 20,
     'AUG-1G-14': 10,
@@ -28,7 +25,7 @@ class OrderRepository extends ChangeNotifier {
         nextAction: 'Pick & pack',
       );
   Map<String, int> _linePacks = _seedPacks;
-  String _deliverySlot = 'Today, 04 Nov · 12:00–14:00';
+  String _deliverySlot = AppConstants.defaultDeliverySlot;
   bool _placed = false;
   bool _queued = false;
   ({String driverId, String vehicleId, String routeId})? _assignment;
@@ -40,6 +37,8 @@ class OrderRepository extends ChangeNotifier {
   );
   Map<String, int> get linePacks => _linePacks;
   String get deliverySlot => _deliverySlot;
+  bool get hasSampleDeliveryForecast =>
+      _deliverySlot == AppConstants.defaultDeliverySlot;
   bool get queued => _queued;
   ({String driverId, String vehicleId, String routeId})? get assignment =>
       _assignment;
@@ -86,14 +85,15 @@ class OrderRepository extends ChangeNotifier {
       subtotal += packs * medicine.unitPriceEgp;
     }
 
+    final cargo = estimateDemoCargo(packCount);
+    if (!demoFleetFits(cargo)) return null;
+
     final placed = _sharedOrder.copyWith(
       itemCount: normalized.length,
       packCount: packCount,
       totalEgp: subtotal + _deliveryFeeEgp,
-      cartons: (packCount + _packsPerCarton - 1) ~/ _packsPerCarton,
-      weightKg:
-          AppConstants.sharedOrderWeightKg *
-          (packCount / AppConstants.sharedOrderPacks),
+      cartons: cargo.cartons,
+      weightKg: cargo.weightKg,
     );
     _sharedOrder = placed;
     _linePacks = Map.unmodifiable(normalized);
@@ -135,12 +135,17 @@ class OrderRepository extends ChangeNotifier {
     required String vehicleId,
     required String routeId,
   }) {
+    final vehicle = demoVehicleCapacities[vehicleId];
     if (!_isAt(id, OrderLifecycle.prepared) ||
         !_queued ||
         _assignment != null ||
         driverId != 'Ahmed Hassan' ||
-        (vehicleId != AppConstants.sharedVehicle && vehicleId != 'CAI-306') ||
-        routeId != AppConstants.sharedRouteId) {
+        routeId != AppConstants.sharedRouteId ||
+        vehicle == null ||
+        !vehicle.fits((
+          cartons: _sharedOrder.cartons,
+          weightKg: _sharedOrder.weightKg,
+        ))) {
       return false;
     }
     _assignment = (driverId: driverId, vehicleId: vehicleId, routeId: routeId);

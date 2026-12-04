@@ -54,6 +54,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
     final items = _repo.noticesFor(sharedOrder);
     final visible = _visible(items);
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final accent = dark ? theme.colorScheme.tertiary : AppColors.primaryBlue;
     return FigmaScreenScaffold(
       eyebrow: 'PHARMACY · DEMO WORKSPACE',
       title: 'Notifications',
@@ -101,6 +104,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 TextButton(
+                  style: dark
+                      ? TextButton.styleFrom(foregroundColor: accent)
+                      : null,
                   onPressed: () {
                     setState(() {
                       _readIds.addAll(items.map((n) => n.id));
@@ -142,11 +148,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               decoration: BoxDecoration(
                                 color: n.read || _readIds.contains(n.id)
                                     ? Colors.transparent
-                                    : AppColors.primaryBlue,
+                                    : accent,
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.primaryBlue,
-                                ),
+                                border: Border.all(color: accent),
                               ),
                             ),
                             const SizedBox(width: AppSpacing.md),
@@ -170,9 +174,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   const SizedBox(height: AppSpacing.sm),
                                   Text(
                                     n.timeLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.primaryBlue,
+                                      color: accent,
                                     ),
                                   ),
                                 ],

@@ -24,6 +24,7 @@ class DriverShell extends StatelessWidget {
     final order = driverOrder(repository, AppConstants.sharedOrderId);
     final lifecycle = order?.lifecycle;
     final released = lifecycle == OrderLifecycle.dispatched;
+    final sampleForecast = repository.hasSampleDeliveryForecast;
     final delivered = lifecycle == OrderLifecycle.delivered;
     final reported = lifecycle == OrderLifecycle.problemReported;
     final waiting = !released && !delivered && !reported;
@@ -78,8 +79,11 @@ class DriverShell extends StatelessWidget {
                   waiting
                       ? driverWaitingDetail
                       : released
-                      ? 'Nasr City · ETA 12:15 · 6.8 km away'
-                      : driverNextAddress,
+                      ? sampleForecast
+                            ? 'Nasr City · ETA 12:15 · 6.8 km away'
+                            : 'Delivery window · ${repository.deliverySlot}\n'
+                                  '${AppConstants.etaUnavailable}'
+                      : driverNextAddressLabel(sampleForecast),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.cyan,
                   ),
@@ -116,6 +120,11 @@ class DriverShell extends StatelessWidget {
                 ),
               ),
               TextButton(
+                style: theme.brightness == Brightness.dark
+                    ? TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.tertiary,
+                      )
+                    : null,
                 onPressed: () => openDriverRoute(context),
                 child: const Text('View route'),
               ),

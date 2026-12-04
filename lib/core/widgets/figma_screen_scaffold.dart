@@ -8,7 +8,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
 /// Shared screen chrome from the Figma mobile screens: dark navy hero
-/// (eyebrow + title + subtitle + date), light body, 68 px bottom nav.
+/// (eyebrow + title + subtitle + date), themed body, 68 px bottom nav.
 ///
 /// Figma facts used here: root background `#F4F7FB`; hero text white,
 /// eyebrow `#36A9E1`, subtitle `#BED2EC`, date `#A6B6CF`, ink `#14243D`,
@@ -47,29 +47,33 @@ class FigmaScreenScaffold extends StatelessWidget {
         routeName != AppRoutes.notifications &&
         routeName != AppRoutes.signIn &&
         routeName != AppRoutes.roleSelection;
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final canGoBack = showBack && Navigator.canPop(context);
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
-      body: Column(
-        children: <Widget>[
-          _Hero(
-            eyebrow: eyebrow,
-            title: title,
-            subtitle: subtitle,
-            date: date,
-            trailing: trailing,
-            color: heroColor,
-            showBack: showBack && Navigator.canPop(context),
-            showNotifications: canNotify,
-          ),
-          Expanded(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(color: AppColors.lightBackground),
-              child: body ?? const SizedBox.shrink(),
-            ),
-          ),
-        ],
+      body: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: <Widget>[
+            // Reserve the usable space for the focused field on short phones.
+            // Keep the body in the same slot so focus and scroll state survive.
+            if (keyboardOpen && constraints.maxHeight < 160)
+              const SizedBox.shrink()
+            else
+              _Hero(
+                eyebrow: eyebrow,
+                title: title,
+                subtitle: subtitle,
+                date: date,
+                trailing: trailing,
+                color: heroColor,
+                showBack: canGoBack,
+                showNotifications: canNotify,
+                compact: keyboardOpen && constraints.maxHeight < 300,
+              ),
+            Expanded(child: body ?? const SizedBox.shrink()),
+          ],
+        ),
       ),
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: keyboardOpen ? null : bottomNavigationBar,
     );
   }
 }
@@ -84,6 +88,7 @@ class _Hero extends StatelessWidget {
     required this.color,
     required this.showBack,
     required this.showNotifications,
+    required this.compact,
   });
 
   final String eyebrow;
@@ -94,9 +99,40 @@ class _Hero extends StatelessWidget {
   final Color color;
   final bool showBack;
   final bool showNotifications;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    if (compact) {
+      return ColoredBox(
+        color: color,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screenInset,
+            ),
+            child: SizedBox(
+              height: AppSpacing.actionHeight,
+              child: Row(
+                children: [
+                  if (showBack) const BackButton(color: AppColors.white),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(color: AppColors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       width: double.infinity,
       // Figma: full-bleed dark bar (no rounded corners).

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -9,6 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../models/demo_vehicle_capacity.dart';
 import '../../state/cart_notifier.dart';
 import 'pharmacy_ui.dart';
 
@@ -21,7 +23,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   static const _slots = [
-    'Today, 04 Nov · 12:00–14:00',
+    AppConstants.defaultDeliverySlot,
     'Today, 04 Nov · 14:00–16:00',
     'Tomorrow, 05 Nov · 09:00–11:00',
   ];
@@ -76,17 +78,29 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     final cart = context.watch<CartNotifier>();
     final total = egp(cart.totalEgp + (cart.isEmpty ? 0 : demoDeliveryFee));
+    final cargo = estimateDemoCargo(cart.totalPacks);
+    final fits = demoFleetFits(cargo);
     final text = Theme.of(context).textTheme;
     return PharmacyPage(
       title: 'Review & place order',
       subtitle: 'Secure wholesale checkout',
       action: AppButton(
         label: cart.isEmpty ? 'Place order' : 'Place order · $total',
-        onPressed: cart.isEmpty ? null : _placeOrder,
+        onPressed: cart.isEmpty || !fits ? null : _placeOrder,
       ),
       body: ListView(
         padding: pharmacyInset,
         children: [
+          if (!fits) ...[
+            AppCard(
+              child: Text(
+                'Too large for the demo fleet: ${cargo.cartons} cartons · '
+                '${cargo.weightKg.toStringAsFixed(1)} kg. '
+                'Return to the cart and reduce quantities.',
+              ),
+            ),
+            pharmacyGap,
+          ],
           const AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

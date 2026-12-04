@@ -25,6 +25,7 @@ class ShipmentMonitoringScreen extends StatelessWidget {
     final assignment = repository.assignment;
     final stage = order.lifecycle;
     final inTransit = stage == OrderLifecycle.dispatched;
+    final sampleForecast = repository.hasSampleDeliveryForecast;
     final delivered = stage == OrderLifecycle.delivered;
     final exception = stage == OrderLifecycle.problemReported;
     final text = Theme.of(context).textTheme;
@@ -32,7 +33,7 @@ class ShipmentMonitoringScreen extends StatelessWidget {
       title: 'Shipment monitoring',
       subtitle:
           '${AppConstants.sharedShipmentId} · ${AppConstants.sharedRouteId}'
-          '${inTransit ? ' · Demo update 11:55' : ''}',
+          '${inTransit && sampleForecast ? ' · Demo update 11:55' : ''}',
       body: ListView(
         padding: dispatcherInset,
         children: [
@@ -53,22 +54,36 @@ class ShipmentMonitoringScreen extends StatelessWidget {
                     ? AppColors.delivered
                     : AppColors.confirmed,
               ),
-              if (inTransit)
+              if (inTransit && sampleForecast)
                 const StatusChip(label: 'On time', color: AppColors.delivered),
             ],
           ),
           dispatcherGap,
           if (inTransit) ...[
-            const Row(
+            if (!sampleForecast) ...[
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DispatcherPair('Delivery window', repository.deliverySlot),
+                    const Text(AppConstants.etaUnavailable),
+                  ],
+                ),
+              ),
+              dispatcherGap,
+            ],
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FigmaKpi(
-                  label: 'Al Shifa ETA',
-                  value: '12:15',
-                  caption: '20 min · 6.8 km',
-                ),
-                SizedBox(width: AppSpacing.md),
-                FigmaKpi(
+                if (sampleForecast) ...[
+                  const FigmaKpi(
+                    label: 'Al Shifa ETA',
+                    value: '12:15',
+                    caption: '20 min · 6.8 km',
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                ],
+                const FigmaKpi(
                   label: 'Cargo temperature',
                   value: '21.4°C',
                   caption: 'Within 15–25°C',
@@ -125,7 +140,7 @@ class ShipmentMonitoringScreen extends StatelessWidget {
                 'Monitoring starts after the shipment is assigned and the route is released.',
               ),
             ),
-          if (inTransit) ...[
+          if (inTransit && sampleForecast) ...[
             dispatcherGap,
             const AppCard(
               child: DispatcherDetail(

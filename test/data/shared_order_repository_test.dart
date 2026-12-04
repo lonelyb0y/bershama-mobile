@@ -1,6 +1,7 @@
 import 'package:bershama_mobile/core/constants/app_constants.dart';
 import 'package:bershama_mobile/data/mock/mock_orders.dart';
 import 'package:bershama_mobile/data/repositories/order_repository.dart';
+import 'package:bershama_mobile/models/demo_vehicle_capacity.dart';
 import 'package:bershama_mobile/models/order_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -95,6 +96,51 @@ void main() {
     final order = repo.placeDemoOrder(manifest, deliverySlot: 'Today')!;
     expect(order.cartons, 3);
     expect(order.weightKg, 8.4);
+  });
+
+  test('checkout rejects stock-valid cargo that fits neither demo van', () {
+    final original = repo.byId(id);
+    // 901 packs of a medicine with 1,280 in stock need 61 cartons.
+    expect(
+      repo.placeDemoOrder({'PND-500-24': 901}, deliverySlot: 'Tomorrow'),
+      isNull,
+    );
+    expect(repo.byId(id), same(original));
+    expect(repo.linePacks, manifest);
+    expect(repo.deliverySlot, 'Today, 04 Nov · 12:00–14:00');
+    expect(changes, 0);
+    expect(repo.placeDemoOrder(manifest, deliverySlot: 'Today'), isNotNull);
+  });
+
+  test('checkout accepts a load that fits only the alternate van', () {
+    const largeCart = {'PND-500-24': 661}; // 45 cartons; CAI-214 has 44 free.
+    final placed = repo.placeDemoOrder(largeCart, deliverySlot: 'Tomorrow');
+    expect(placed?.cartons, 45);
+    expect(pack(counts: largeCart), isTrue);
+    expect(repo.enqueue(id), isTrue);
+    expect(assign(), isFalse);
+    expect(repo.assignment, isNull);
+    expect(repo.byId(id)?.lifecycle, OrderLifecycle.prepared);
+    expect(changes, 3);
+    expect(assign(vehicle: 'CAI-306'), isTrue);
+    expect(repo.assignment?.vehicleId, 'CAI-306');
+  });
+
+  test('assignment accepts cargo at the default van carton limit', () {
+    const cart = {'PND-500-24': 660}; // 44 new + 16 already loaded.
+    expect(repo.placeDemoOrder(cart, deliverySlot: 'Today')?.cartons, 44);
+    expect(pack(counts: cart), isTrue);
+    expect(repo.enqueue(id), isTrue);
+    expect(assign(), isTrue);
+  });
+
+  test('demo vehicle fit checks free payload even when cartons fit', () {
+    final standard = demoVehicleCapacities['CAI-214']!;
+    final alternate = demoVehicleCapacities['CAI-306']!;
+    expect(standard.fits((cartons: 44, weightKg: 440)), isTrue);
+    expect(standard.fits((cartons: 44, weightKg: 440.1)), isFalse);
+    expect(alternate.fits((cartons: 60, weightKg: 320)), isTrue);
+    expect(alternate.fits((cartons: 60, weightKg: 320.1)), isFalse);
   });
 
   test(

@@ -21,6 +21,7 @@ class DriverRouteStopsScreen extends StatelessWidget {
     final order = driverOrder(repository, AppConstants.sharedOrderId);
     if (order == null) return const DriverDeliveryNotFound();
     final active = order.lifecycle == OrderLifecycle.dispatched;
+    final sampleForecast = repository.hasSampleDeliveryForecast;
     final delivered = order.lifecycle == OrderLifecycle.delivered;
     final problem = order.lifecycle == OrderLifecycle.problemReported;
     final visibleRoute = active || delivered || problem;
@@ -53,10 +54,12 @@ class DriverRouteStopsScreen extends StatelessWidget {
           AppCard(
             child: Column(
               children: [
-                const _RouteStop(
+                _RouteStop(
                   icon: Icons.check_circle_outline,
                   title: 'El Hayah Pharmacy',
-                  subtitle: 'Heliopolis · Delivered 11:48',
+                  subtitle: sampleForecast
+                      ? 'Heliopolis · Delivered 11:48'
+                      : 'Heliopolis · Delivered',
                   status: 'Done',
                   color: AppColors.delivered,
                 ),
@@ -65,7 +68,10 @@ class DriverRouteStopsScreen extends StatelessWidget {
                   icon: active ? Icons.near_me_outlined : Icons.place_outlined,
                   title: order.pharmacyName,
                   subtitle: active
-                      ? 'Nasr City · ETA 12:15 · ${AppConstants.sharedShipmentId}'
+                      ? sampleForecast
+                            ? 'Nasr City · ETA 12:15 · ${AppConstants.sharedShipmentId}'
+                            : 'Delivery window · ${repository.deliverySlot}\n'
+                                  '${AppConstants.etaUnavailable}'
                       : AppConstants.sharedShipmentId,
                   status: delivered ? 'Done' : (problem ? 'Exception' : 'Next'),
                   color: delivered
@@ -102,7 +108,7 @@ class DriverRouteStopsScreen extends StatelessWidget {
                 _RouteStop(
                   icon: Icons.place_outlined,
                   title: driverNextStop,
-                  subtitle: driverNextAddress,
+                  subtitle: driverNextAddressLabel(sampleForecast),
                   status: active ? 'Pending' : 'Next',
                   color: active ? AppColors.slate : AppColors.primaryBlue,
                 ),
@@ -117,7 +123,12 @@ class DriverRouteStopsScreen extends StatelessWidget {
                   'Remaining cargo',
                   '${8 + (delivered ? 0 : order.cartons)} cartons',
                 ),
-                const DriverPair('Return to El Obour hub', 'Estimated 13:05'),
+                DriverPair(
+                  'Return to El Obour hub',
+                  sampleForecast
+                      ? 'Estimated 13:05'
+                      : AppConstants.etaUnavailable,
+                ),
               ],
             ),
           ),

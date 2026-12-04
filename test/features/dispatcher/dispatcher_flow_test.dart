@@ -69,6 +69,38 @@ void main() {
     expect(find.text('Assign shipment'), findsOneWidget);
   });
 
+  testWidgets('focused queue search stays usable above a tall keyboard', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 480);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetViewInsets);
+    await _mount(tester, OrderRepository(), route: AppRoutes.assignmentQueue);
+    final search = find.byType(TextField);
+    final title = find.text('Pending deliveries');
+    final originalHero = tester.getRect(title);
+    await tester.tap(search);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 350);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(search.hitTestable(), findsOneWidget);
+    expect(tester.getRect(search).bottom, lessThanOrEqualTo(130));
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+    await tester.enterText(search, 'not a shipment');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(title), originalHero);
+    expect(find.text('No matching shipments'), findsOneWidget);
+    expect(find.text('Deliveries').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('compact fleet flow assigns once, releases once and monitors', (
     tester,
   ) async {
@@ -115,6 +147,8 @@ void main() {
     expect(mutations, 2);
     expect(find.text('Shipment monitoring'), findsOneWidget);
     expect(find.text('In transit'), findsOneWidget);
+    expect(find.text('On time'), findsOneWidget);
+    expect(find.text('12:15'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Demo telemetry · No live vehicle or sensor connection'),
       150,
@@ -132,6 +166,40 @@ void main() {
     await _tap(tester, find.text('Monitoring'));
     expect(find.text('In transit'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('over-capacity van cannot be confirmed, but the alternate can', (
+    tester,
+  ) async {
+    final repository = OrderRepository();
+    expect(
+      repository.placeDemoOrder({'PND-500-24': 661}, deliverySlot: 'Tomorrow'),
+      isNotNull,
+    );
+    _pack(repository);
+    expect(repository.enqueue(_id), isTrue);
+    await _mount(tester, repository);
+    await _open(tester, AppRoutes.shipmentAssignment, AppRoutes.orderArgs(_id));
+    final confirm = find.widgetWithText(
+      ElevatedButton,
+      'Confirm assignment to CE-04',
+    );
+    expect(tester.widget<ElevatedButton>(confirm).onPressed, isNull);
+    expect(
+      find.text('CAI-214 has room for 44 cartons and 440 kg.'),
+      findsOneWidget,
+    );
+    expect(find.text('61 / 60 cartons'), findsNothing);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(repository.assignment, isNull);
+    final alternate = find.text('CAI-306');
+    await tester.scrollUntilVisible(alternate, 150);
+    await _tap(tester, alternate);
+    expect(tester.widget<ElevatedButton>(confirm).onPressed, isNotNull);
+    await _tap(tester, confirm);
+    expect(repository.assignment?.vehicleId, 'CAI-306');
+    expect(find.text('Shipment: 45 cartons'), findsOneWidget);
   });
 
   testWidgets('alternate vehicle persists and monitoring reacts to proof', (

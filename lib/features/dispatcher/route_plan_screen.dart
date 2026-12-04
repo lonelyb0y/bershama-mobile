@@ -9,6 +9,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../models/demo_vehicle_capacity.dart';
 import '../../models/order_status.dart';
 import 'dispatcher_ui.dart';
 
@@ -37,6 +38,19 @@ class RoutePlanScreen extends StatelessWidget {
     final order = dispatcherOrder(repository, orderId);
     if (order == null) return const DispatcherNotFound();
     final assignment = repository.assignment;
+    final sampleForecast = repository.hasSampleDeliveryForecast;
+    final defaultCapacity = demoVehicleCapacities[AppConstants.sharedVehicle]!;
+    final showDefaultLoad =
+        assignment?.vehicleId == AppConstants.sharedVehicle ||
+        (assignment == null &&
+            sampleForecast &&
+            defaultCapacity.fits((
+              cartons: order.cartons,
+              weightKg: order.weightKg,
+            )));
+    final load = showDefaultLoad
+        ? 'Load ${defaultCapacity.loadedCartons + order.cartons} cartons'
+        : 'Shipment: ${order.cartons} cartons';
     final text = Theme.of(context).textTheme;
 
     return DispatcherPage(
@@ -63,7 +77,10 @@ class RoutePlanScreen extends StatelessWidget {
         padding: dispatcherInset,
         children: [
           const _RouteSchematic(),
-          const DispatcherPair('3 stops · 47 km', '11:20 → 13:05'),
+          DispatcherPair(
+            '3 stops · 47 km',
+            sampleForecast ? '11:20 → 13:05' : AppConstants.etaUnavailable,
+          ),
           dispatcherGap,
           AppCard(
             child: Column(
@@ -71,28 +88,32 @@ class RoutePlanScreen extends StatelessWidget {
                 DispatcherDetail(
                   icon: Icons.warehouse_outlined,
                   title: 'El Obour distribution hub',
-                  description:
-                      'Depart 11:20 · Load ${16 + order.cartons} cartons',
+                  description: sampleForecast ? 'Depart 11:20 · $load' : load,
                 ),
                 const Divider(),
-                const DispatcherDetail(
+                DispatcherDetail(
                   icon: Icons.place_outlined,
                   title: '1 · El Hayah Pharmacy',
                   description:
-                      '18 El Hegaz St, Heliopolis · ETA 11:50 · 11:30–12:30',
+                      '18 El Hegaz St, Heliopolis'
+                      '${sampleForecast ? ' · ETA 11:50 · 11:30–12:30' : ''}',
                 ),
                 const Divider(),
                 DispatcherDetail(
                   icon: Icons.place_outlined,
                   title: '2 · ${order.pharmacyName}',
                   description:
-                      '18 Abbas El Akkad St, Nasr City · ETA 12:15 · ${repository.deliverySlot}',
+                      '18 Abbas El Akkad St, Nasr City · '
+                      '${sampleForecast ? 'ETA 12:15' : 'Delivery window'}'
+                      ' · ${repository.deliverySlot}',
                 ),
                 const Divider(),
-                const DispatcherDetail(
+                DispatcherDetail(
                   icon: Icons.place_outlined,
                   title: '3 · Seif Care Pharmacy',
-                  description: '22 Mostafa El Nahas St, Nasr City · ETA 12:40 · 12:30–14:30',
+                  description:
+                      '22 Mostafa El Nahas St, Nasr City'
+                      '${sampleForecast ? ' · ETA 12:40 · 12:30–14:30' : ''}',
                 ),
               ],
             ),
@@ -108,12 +129,15 @@ class RoutePlanScreen extends StatelessWidget {
                   : 'Route released',
               description: assignment == null
                   ? 'Assign the shipment from the queue before releasing this route.'
-                  : 'Ring Road → El Hegaz → Abbas El Akkad → Mostafa El Nahas. Estimated hub return 13:05.',
+                  : 'Ring Road → El Hegaz → Abbas El Akkad → Mostafa El Nahas.'
+                        '${sampleForecast ? ' Estimated hub return 13:05.' : ''}',
             ),
           ),
           dispatcherGap,
           Text(
-            'Sample distances and travel times · Static route plan',
+            sampleForecast
+                ? 'Sample distances and travel times · Static route plan'
+                : 'Sample distances · Static route plan',
             style: text.bodySmall,
           ),
         ],

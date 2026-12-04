@@ -1,6 +1,7 @@
 import 'package:bershama_mobile/core/constants/app_constants.dart';
 import 'package:bershama_mobile/core/routes/app_router.dart';
 import 'package:bershama_mobile/core/routes/app_routes.dart';
+import 'package:bershama_mobile/core/theme/app_colors.dart';
 import 'package:bershama_mobile/core/theme/app_theme.dart';
 import 'package:bershama_mobile/data/repositories/order_repository.dart';
 import 'package:bershama_mobile/models/order_status.dart';
@@ -23,6 +24,89 @@ void main() {
           ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.ttf'))
           ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf')))
         .load();
+  });
+
+  testWidgets('focused proof fields stay above the keyboard on a short phone', (
+    tester,
+  ) async {
+    final repository = OrderRepository();
+    _assign(repository);
+    expect(repository.releaseRoute(_id), isTrue);
+    final nav = await _mount(tester, repository, size: const Size(320, 480));
+    addTearDown(tester.view.resetViewInsets);
+    await _open(tester, nav, AppRoutes.proofOfDelivery, _args);
+    final title = find.text('Proof of delivery');
+    final originalHero = tester.getRect(title);
+    for (final (label, value, inset) in [
+      ('Recipient name', 'Demo Recipient', 350.0),
+      ('Cash collected (EGP)', '4050.00', 300.0),
+    ]) {
+      final field = find.widgetWithText(TextField, label);
+      await _reveal(tester, field);
+      await tester.tap(field.hitTestable());
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final editor = find.descendant(
+        of: field,
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isTrue);
+      expect(field.hitTestable(), findsOneWidget);
+      expect(tester.getRect(field).bottom, lessThanOrEqualTo(480 - inset));
+      expect(find.text(_confirmation), findsNothing);
+      await tester.enterText(field, value);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(value), findsOneWidget);
+      expect(tester.getRect(title), originalHero);
+      expect(find.text(_confirmation).hitTestable(), findsOneWidget);
+    }
+  });
+
+  testWidgets('dark driver action and manifest are readable on a dark body', (
+    tester,
+  ) async {
+    final repository = OrderRepository();
+    _assign(repository);
+    expect(repository.releaseRoute(_id), isTrue);
+    final nav = await _mount(tester, repository, dark: true);
+    final viewRoute = find.text('View route');
+    await _reveal(tester, viewRoute);
+    final routeActionColor = DefaultTextStyle.of(tester.element(viewRoute))
+        .style
+        .color!;
+    expect(
+      (routeActionColor.computeLuminance() + .05) /
+          (AppColors.darkBlue.computeLuminance() + .05),
+      greaterThanOrEqualTo(4.5),
+    );
+    await _open(tester, nav, AppRoutes.deliveryDetails, _args);
+    final manifest = find.text('Delivery manifest');
+    expect(manifest.hitTestable(), findsOneWidget);
+    expect(tester.widget<Text>(manifest).style?.color, AppColors.white);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(
+      scaffold.backgroundColor ??
+          Theme.of(tester.element(manifest)).scaffoldBackgroundColor,
+      AppColors.darkBlue,
+    );
+    expect(
+      find.ancestor(
+        of: manifest,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).color ==
+                  AppColors.lightBackground,
+        ),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('compact dashboard and route wait for dispatcher release', (
@@ -57,6 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, 'Open current stop');
     expect(find.text('Next: Al Shifa Pharmacy'), findsOneWidget);
+    await _reveal(tester, find.text('12:15 · 20 min · 6.8 km'));
     await _back(tester);
     await _back(tester);
     expect(
@@ -270,6 +355,7 @@ Future<GlobalKey<NavigatorState>> _mount(
   WidgetTester tester,
   OrderRepository repository, {
   Size size = const Size(390, 844),
+  bool dark = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -285,7 +371,7 @@ Future<GlobalKey<NavigatorState>> _mount(
       ],
       child: MaterialApp(
         navigatorKey: nav,
-        theme: AppTheme.light(),
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
         initialRoute: AppRoutes.driverDashboard,
         onGenerateInitialRoutes: (name) => [
           AppRouter.onGenerateRoute(RouteSettings(name: name)),

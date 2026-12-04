@@ -18,11 +18,14 @@ import '../../models/order_status.dart';
 const driverEyebrow = 'DRIVER · DEMO WORKSPACE';
 const driverAddress = '18 Abbas El Akkad St, Nasr City';
 const driverNextStop = 'Seif Care Pharmacy';
-const driverNextAddress = '22 Mostafa El Nahas St · ETA 12:40';
+const driverNextAddress = '22 Mostafa El Nahas St';
 const driverReceiptId = 'POD-261104-0842';
 const driverWaiting = 'Awaiting route release';
 const driverWaitingDetail = 'Dispatch must release this route before delivery.';
 const driverPreviousCash = 2180;
+
+String driverNextAddressLabel(bool sampleForecast) =>
+    '$driverNextAddress${sampleForecast ? ' · ETA 12:40' : ''}';
 
 Order? driverOrder(OrderRepository repository, String? id) =>
     id == AppConstants.sharedOrderId
@@ -123,9 +126,7 @@ class DriverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final action = MediaQuery.of(context).viewInsets.bottom > 0
-        ? null
-        : this.action;
+    final action = this.action;
     final tab = this.tab;
     return FigmaScreenScaffold(
       eyebrow: driverEyebrow,

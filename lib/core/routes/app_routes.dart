@@ -78,9 +78,13 @@ abstract final class AppRoutes {
   /// Route argument keys.
   static const String argMedicineId = 'medicineId';
   static const String argOrderId = 'orderId';
+  static const String argOrigin = 'origin';
 
   static Map<String, String> medicineArgs(String id) => {argMedicineId: id};
-  static Map<String, String> orderArgs(String id) => {argOrderId: id};
+  static Map<String, String> orderArgs(String id, {String? origin}) => {
+    argOrderId: id,
+    argOrigin: ?origin,
+  };
 
   static String? readId(Object? args, String key) {
     if (args is! Map<Object?, Object?>) return null;

@@ -1,6 +1,6 @@
 # Figma → Flutter fidelity notes
 
-Source: Figma file `v807f91eFRfLMrX6VWxm4Y`, Page `0:1` (30 screens + 3 boards), plus your SVG export in `~/Downloads/figma/` (`00 Start Screen.svg`, 30 screen SVGs, `06/07/08` boards, `Untitled.zip`). The SVGs were parsed for exact fills/geometry; embedded original images were extracted into `assets/images/figma-export/`; screen PNGs were rendered into `docs/screenshots/design/`.
+Source: Figma file `v807f91eFRfLMrX6VWxm4Y`, Page `0:1` (30 screens + 3 boards), and the corresponding SVG exports. The SVGs were parsed for fills and geometry; original embedded images were extracted into `assets/images/figma-export/`, and design PNGs were rendered into `docs/screenshots/design/`.
 
 ## Verified from SVG geometry (not guessed)
 
@@ -11,7 +11,9 @@ Source: Figma file `v807f91eFRfLMrX6VWxm4Y`, Page `0:1` (30 screens + 3 boards),
 - Figma fills actually used across screens (from SVG fill census): `#65758B` metadata, `#2457A7` primary, `#14243D` ink, `#071329` navy, `#EAF2FC` tint, `#36A9E1` cyan, `#BED2EC` hero subtitle, `#DFE7F0` divider, `#A6B6CF` date, `#102B55` dark-blue card, `#040B1A` deep hero, `#956219` priority, `#197363` verified, `#E9F5F0` success tint, `#FFF3DE` warning tint. All in `AppColors`.
 - Embedded images (extracted, real Figma assets): start screen PNG; sign-in background JPEG; 3 catalog medicine photos; 1 detail photo; 3 cart photos; 3 design-system photos. **No logo was redrawn** — `AppLogo` uses the exported Figma logo (`assets/images/bershama_logo.png`) with `BoxFit.contain` (proportional crop).
 
-## Copy wired into the base (verbatim from Figma text nodes)
+## Reference copy and seed values from Figma
+
+These are design references, not promises that the app starts in the same state or always shows the same values. For example, the shared order starts awaiting warehouse preparation; shipment and driver views change as it moves through the workflow.
 
 - Sign in: "Welcome to BERSHAMA" / "Your supply chain, securely connected." / "Sign in" / "Explore the demo workspace" / "Populated training account. No real business or patient data." / "Remember me" / "Forgot password?" / "Encrypted access · Organization-managed accounts".
 - Role selection: "Choose your workspace" / "One connected operation. Four focused roles." + 4 exact role subtitles + demo names; "Permissions follow your role".
@@ -24,16 +26,15 @@ Source: Figma file `v807f91eFRfLMrX6VWxm4Y`, Page `0:1` (30 screens + 3 boards),
 - Cart 09/10 seeded: 20×Panadol EGP 840 + 10×Augmentin EGP 2,250 + 15×Glucophage EGP 900 = 45 packs, EGP 3,990 + EGP 60 delivery = **EGP 4,050**.
 - Catalog/detail: "Panadol Advance", "500 mg · 24 tablets", "1,280 available", `EGP 42.00`, FEFO batch `PND-2608`, `31 Aug 2028`, bin `A-03-02`, available/reserved `1,280 / 240`, storage `15–25°C · Dry place`.
 
-## Features added in this pass (basic)
+## Integrated screens and behavior
 
-1. Real Figma splash image + real exported logo + real medicine photos.
-2. Shared `FigmaScreenScaffold` (dark hero + light body + role bottom nav) for all four role dashboards.
-3. Notification filter chips + **mark all as read**; sign-in **remember me** + forgot-password feedback; **demo cart seeded** from Figma; light/dark toggle retained.
-4. Exact Figma mock copy/stock/prices/order ids; 30-screen PNG exports + §1.3 mapping table.
+- All 30 approved named screens are implemented. Pharmacy 07–13, warehouse 15–19, and driver 26–30 were adapted from team submissions; dispatcher 21–24 was built from the design PNGs. See the [screen map](screenshots/README.md) for workflow coverage.
+- The exported splash, logo, and medicine photos are bundled. The shared scaffold keeps the Figma-style dark hero and light-mode background, uses a dark body in dark mode, and compacts or hides the hero and footer as needed while the keyboard is open.
+- Checkout, packing, assignment, route release, and proof update one in-memory order. The original `12:00–14:00` demo slot has sample route timing; other slots show the chosen window without a predicted arrival or traffic assessment.
+- Capacity is a demo constraint, not a vehicle spec: CAI-214 has room for 44 more cartons and 440 kg (60 cartons and 500 kg total, with 16 cartons and 60 kg on board). CAI-306 has the design's 320 kg free payload and a demo-only cap of 60 additional cartons; its total capacity and existing load are not specified. Carton counts and weight use seed-based estimates, not product dimensions.
 
-## Honest limits
+## Verification and limits
 
-- The model **cannot visually render images**; fidelity derived from SVG geometry/colors + Figma text/JSON, not eyeballing. For final pixel checks, compare `docs/screenshots/design/*.png` against your running app.
-- **Logo may change** (you said so): replace `assets/images/bershama_logo.png` (+ optionally `bershama-hero.png`, `figma-export/*`) and no code change is needed — paths are centralized in `AppLogo` / mock data.
-- Figma board 08 has **no prototype links** ("NO INTERACTIONS ATTACHED"); all navigation here follows the written handoff spec.
-- Screens 07–13, 15–19, 21–24, 26–30 remain titled stubs — their design PNGs + exact copy are now in the repo for the team to implement.
+- Widget tests exercise the named routes at 390×844 and 320×480, focused search and proof fields with simulated keyboard insets, and the shared order across all four roles. These are not pixel comparisons or real-device checks. Compare `docs/screenshots/design/*.png` against the running app to assess exact visual fidelity.
+- The maps, route distances, temperatures, scans, and signatures are offline samples. There is no live navigation, traffic, telemetry, authentication, or persistence.
+- Figma board 08 has no prototype links ("NO INTERACTIONS ATTACHED"); navigation follows the [written handoff](HANDOFF.md).

@@ -35,8 +35,6 @@ import '../widgets/screen_stub.dart';
 import 'app_routes.dart';
 
 /// Routing. Named routes; unknown → stub; back navigation preserved.
-/// Base scaffolding wires common screens + role shells; remaining screens are
-/// registered as stubs for the team to implement (see 1.3 mapping).
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final String name = settings.name ?? AppRoutes.splash;
@@ -86,6 +84,9 @@ abstract final class AppRouter {
         return _page(
           OrderTrackingScreen(
             orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+            fromOrderList:
+                AppRoutes.readId(settings.arguments, AppRoutes.argOrigin) ==
+                AppRoutes.orderList,
           ),
           settings,
         );

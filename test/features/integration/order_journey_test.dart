@@ -71,14 +71,41 @@ void main() {
     await _tapText(tester, 'Confirm assignment to CE-04');
     expect(repository.assignment?.driverId, 'Ahmed Hassan');
     expect(repository.byId(id)?.lifecycle, OrderLifecycle.prepared);
+    await _reveal(tester, find.textContaining(slot));
+    expect(find.textContaining('ETA not available'), findsWidgets);
+    expect(find.textContaining('12:15'), findsNothing);
+    await _reveal(tester, find.text('Route reviewed'));
+    expect(find.textContaining('13:05'), findsNothing);
     await _tapText(tester, 'Release route to driver');
     expect(find.text('Shipment monitoring'), findsOneWidget);
     expect(repository.byId(id)?.lifecycle, OrderLifecycle.dispatched);
+    await _reveal(tester, find.text(slot));
+    expect(find.text('ETA not available'), findsOneWidget);
+    expect(find.text('On time'), findsNothing);
+    expect(find.text('12:15'), findsNothing);
+    await _reveal(
+      tester,
+      find.text('Demo telemetry · No live vehicle or sensor connection'),
+    );
+    expect(find.textContaining('Traffic advisory'), findsNothing);
+    expect(find.textContaining('breach expected'), findsNothing);
     await _tap(tester, find.byTooltip('Back'));
 
     await _switchRole(tester, repository, 'Delivery Driver');
+    await _reveal(tester, find.textContaining(slot));
+    expect(find.textContaining('ETA not available'), findsOneWidget);
+    expect(find.textContaining('12:15'), findsNothing);
     await _tapTab(tester, 'Route');
+    await _reveal(tester, find.textContaining(slot));
+    expect(find.textContaining('ETA not available'), findsWidgets);
+    expect(find.textContaining('12:15'), findsNothing);
+    await _reveal(tester, find.text('Return to El Obour hub'));
+    expect(find.text('Estimated 13:05'), findsNothing);
+    expect(find.textContaining('ETA 12:40'), findsNothing);
     await _tapText(tester, 'Open current stop');
+    await _reveal(tester, find.text(slot));
+    expect(find.text('ETA not available'), findsOneWidget);
+    expect(find.textContaining('12:15'), findsNothing);
     await _tapText(tester, 'I’ve arrived · View delivery');
     expect(find.text('$id · SH-1104-27'), findsOneWidget);
     await _tapText(tester, 'Collect proof of delivery');

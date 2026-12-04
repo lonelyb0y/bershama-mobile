@@ -61,6 +61,17 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final ink = dark ? colors.onSurface : AppColors.ink;
+    final slate = dark ? colors.onSurfaceVariant : AppColors.slate;
+    final demoButton = AppButton(
+      label: 'Continue as demo',
+      variant: AppButtonVariant.secondary,
+      onPressed: () =>
+          Navigator.of(context).pushReplacementNamed(AppRoutes.roleSelection),
+    );
     return FigmaScreenScaffold(
       heroColor: AppColors.deepNavy,
       eyebrow: 'BERSHAMA · SECURE ACCESS',
@@ -103,13 +114,16 @@ class _SignInScreenState extends State<SignInScreen> {
                     value: _remember,
                     onChanged: (v) => setState(() => _remember = v ?? false),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Remember me',
-                      style: TextStyle(fontSize: 14, color: AppColors.ink),
+                      style: TextStyle(fontSize: 14, color: ink),
                     ),
                   ),
                   TextButton(
+                    style: dark
+                        ? TextButton.styleFrom(foregroundColor: colors.tertiary)
+                        : null,
                     onPressed: () => showAppSnackBar(
                       context,
                       'Demo mode: password reset is not available.',
@@ -121,32 +135,40 @@ class _SignInScreenState extends State<SignInScreen> {
               const SizedBox(height: AppSpacing.lg),
               AppButton(label: 'Sign in securely', onPressed: _submit),
               const SizedBox(height: AppSpacing.xl),
-              const Text(
+              Text(
                 'Explore the demo workspace',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
+                  color: ink,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              const Text(
+              Text(
                 'Populated training account. No real business or patient data.',
-                style: TextStyle(fontSize: 14, color: AppColors.slate),
+                style: TextStyle(fontSize: 14, color: slate),
               ),
               const SizedBox(height: AppSpacing.sm),
-              AppButton(
-                label: 'Continue as demo',
-                variant: AppButtonVariant.secondary,
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pushReplacementNamed(AppRoutes.roleSelection),
-              ),
+              if (dark)
+                Theme(
+                  data: theme.copyWith(
+                    outlinedButtonTheme: OutlinedButtonThemeData(
+                      style: theme.outlinedButtonTheme.style?.copyWith(
+                        foregroundColor: WidgetStatePropertyAll(
+                          colors.tertiary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: demoButton,
+                )
+              else
+                demoButton,
               const SizedBox(height: AppSpacing.lg),
-              const Center(
+              Center(
                 child: Text(
                   'Encrypted access · Organization-managed accounts',
-                  style: TextStyle(fontSize: 12, color: AppColors.slate),
+                  style: TextStyle(fontSize: 12, color: slate),
                 ),
               ),
             ],

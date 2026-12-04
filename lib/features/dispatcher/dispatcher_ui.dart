@@ -15,7 +15,6 @@ const dispatcherInset = EdgeInsets.all(AppSpacing.screenInset);
 const dispatcherGap = SizedBox(height: AppSpacing.contentGap);
 const dispatcherDistrict = 'Nasr City';
 const dispatcherDriver = 'Ahmed Hassan';
-const dispatcherAlternateVehicle = 'CAI-306';
 
 Order? dispatcherOrder(OrderRepository repository, String? id) =>
     id != null && id == AppConstants.sharedOrderId ? repository.byId(id) : null;

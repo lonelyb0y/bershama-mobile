@@ -1,5 +1,8 @@
 /// App-wide constants. No hard-coded magic strings in screens.
 abstract final class AppConstants {
+  static const defaultDeliverySlot = 'Today, 04 Nov · 12:00–14:00';
+  static const etaUnavailable = 'ETA not available';
+
   static const String appName = 'Bershama';
   static const String tagline = 'Pharmaceutical Logistics & Distribution';
 

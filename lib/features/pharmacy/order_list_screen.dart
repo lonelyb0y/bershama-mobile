@@ -105,7 +105,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
             child: AppCard(
               onTap: () => Navigator.of(context).pushNamed(
                 AppRoutes.orderTracking,
-                arguments: AppRoutes.orderArgs(order.id),
+                arguments: AppRoutes.orderArgs(
+                  order.id,
+                  origin: AppRoutes.orderList,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -25,14 +25,20 @@ class RoleSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final ink = dark ? colors.onSurface : AppColors.ink;
+    final slate = dark ? colors.onSurfaceVariant : AppColors.slate;
+    final accent = dark ? colors.tertiary : AppColors.primaryBlue;
     return FigmaScreenScaffold(
       eyebrow: 'COMMON · DEMO WORKSPACE',
       title: 'Choose your workspace',
       subtitle: 'One connected operation. Four focused roles.',
       body: Column(
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenInset,
               AppSpacing.lg,
               AppSpacing.screenInset,
@@ -40,7 +46,7 @@ class RoleSelectionScreen extends StatelessWidget {
             ),
             child: Text(
               'Demo access includes all four roles. Each workspace shows a different stage of the same order.',
-              style: TextStyle(fontSize: 14, color: AppColors.slate),
+              style: TextStyle(fontSize: 14, color: slate),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -78,7 +84,7 @@ class RoleSelectionScreen extends StatelessWidget {
                                   ? demo.name
                                   : '${demo.name} · ${demo.workplace}',
                               style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(color: AppColors.primaryBlue),
+                                  ?.copyWith(color: accent),
                             ),
                           ],
                         ),
@@ -90,8 +96,8 @@ class RoleSelectionScreen extends StatelessWidget {
               },
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.screenInset),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.screenInset),
             child: Column(
               children: <Widget>[
                 Text(
@@ -99,13 +105,13 @@ class RoleSelectionScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
+                    color: ink,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Demo role switching is for review only. Production access is organization controlled.',
-                  style: TextStyle(fontSize: 14, color: AppColors.slate),
+                  style: TextStyle(fontSize: 14, color: slate),
                   textAlign: TextAlign.center,
                 ),
               ],

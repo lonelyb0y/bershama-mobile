@@ -2,6 +2,7 @@ import 'package:bershama_mobile/app.dart';
 import 'package:bershama_mobile/core/constants/app_constants.dart';
 import 'package:bershama_mobile/core/routes/app_routes.dart';
 import 'package:bershama_mobile/data/repositories/order_repository.dart';
+import 'package:bershama_mobile/state/cart_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +102,64 @@ void main() {
       expect(find.text('Account & security'), findsOneWidget);
     });
   }
+
+  testWidgets('Back to orders keeps the original search, filter and stack', (
+    tester,
+  ) async {
+    final (nav, _) = await start(tester, const Size(390, 844));
+    nav.pushNamed(AppRoutes.pharmacyDashboard);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Orders'));
+    final active = find.widgetWithText(ChoiceChip, 'Active (4)');
+    await tap(tester, active);
+    await tester.enterText(find.byType(TextField), '0842');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text(AppConstants.sharedOrderId));
+    await tap(tester, find.text('Back to orders'));
+    expect(find.text('0842'), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(active).selected, isTrue);
+    await tap(tester, find.byTooltip('Back'));
+    expect(find.text('Good morning, Mariam'), findsOneWidget);
+    expect(find.text('Your orders'), findsNothing);
+  });
+
+  testWidgets('tracking with malformed origin still opens order history', (
+    tester,
+  ) async {
+    final (nav, _) = await start(tester, const Size(390, 844));
+    nav.pushNamed(
+      AppRoutes.orderTracking,
+      arguments: {
+        AppRoutes.argOrderId: AppConstants.sharedOrderId,
+        AppRoutes.argOrigin: 42,
+      },
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Back to orders'));
+    expect(find.text('Your orders'), findsOneWidget);
+  });
+
+  testWidgets('checkout explains oversized demo cargo without clearing cart', (
+    tester,
+  ) async {
+    final (nav, repository) = await start(tester, const Size(390, 844));
+    final cart = tester.element(find.text('Continue')).read<CartNotifier>();
+    cart.setPacks('PND-500-24', 901);
+    final original = repository.byId(AppConstants.sharedOrderId);
+    nav.pushNamed(AppRoutes.checkout);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Too large for the demo fleet'), findsOneWidget);
+    final place = find.widgetWithText(
+      ElevatedButton,
+      'Place order · EGP 41,052.00',
+    );
+    expect(tester.widget<ElevatedButton>(place).onPressed, isNull);
+    await tester.tap(place);
+    await tester.pumpAndSettle();
+    expect(repository.byId(AppConstants.sharedOrderId), same(original));
+    expect(cart.packsFor('PND-500-24'), 901);
+  });
 
   testWidgets('pharmacy details reject absent, malformed and unknown IDs', (
     tester,

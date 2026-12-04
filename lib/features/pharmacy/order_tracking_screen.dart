@@ -14,8 +14,23 @@ import 'pharmacy_order_timeline.dart';
 import 'pharmacy_ui.dart';
 
 class OrderTrackingScreen extends StatelessWidget {
-  const OrderTrackingScreen({super.key, required this.orderId});
+  const OrderTrackingScreen({
+    super.key,
+    required this.orderId,
+    this.fromOrderList = false,
+  });
   final String? orderId;
+  final bool fromOrderList;
+
+  void _backToOrders(BuildContext context) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final navigator = Navigator.of(context);
+    if (fromOrderList && navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushReplacementNamed(AppRoutes.orderList);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +62,7 @@ class OrderTrackingScreen extends StatelessWidget {
       action: AppButton(
         label: 'Back to orders',
         variant: AppButtonVariant.secondary,
-        onPressed: () =>
-            Navigator.of(context).pushReplacementNamed(AppRoutes.orderList),
+        onPressed: () => _backToOrders(context),
       ),
       body: ListView(
         padding: pharmacyInset,
