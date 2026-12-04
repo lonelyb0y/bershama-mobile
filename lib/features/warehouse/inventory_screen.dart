@@ -6,6 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_search_bar.dart';
 import '../../data/mock/mock_medicines.dart';
+import 'inventory_item_preview.dart';
 import 'warehouse_stock.dart';
 import 'warehouse_ui.dart';
 
@@ -100,48 +101,92 @@ class _InventoryScreenState extends State<InventoryScreen> {
             );
           }
           final medicine = products[index - 1];
+          final name = stockName(medicine);
+          final isArabic = Localizations.localeOf(context).languageCode == 'ar';
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.contentGap),
             child: AppCard(
-              onTap: () => Navigator.of(context).pushNamed(
-                AppRoutes.batchFefo,
-                arguments: AppRoutes.medicineArgs(medicine.id),
-              ),
+              padding: EdgeInsets.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(stockName(medicine), style: text.titleSmall),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '${medicine.sku} · Bin ${medicine.bin}',
-                    style: text.bodySmall,
-                  ),
-                  const Divider(),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final (label, value) in [
-                        ('Available', stockCount(medicine.availablePacks)),
-                        ('Reserved', stockCount(medicine.reservedPacks)),
-                        ('Earliest expiry', medicine.earliestExpiry),
-                      ])
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(label, style: text.bodySmall),
-                              Text(
-                                value,
-                                style: label == 'Available'
-                                    ? text.titleLarge?.copyWith(
-                                        color: AppColors.primaryBlue,
-                                      )
-                                    : text.titleSmall,
-                              ),
-                            ],
-                          ),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).pushNamed(
+                        AppRoutes.batchFefo,
+                        arguments: AppRoutes.medicineArgs(medicine.id),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.lg,
+                          AppSpacing.lg,
+                          AppSpacing.xs,
                         ),
-                    ],
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: text.titleSmall),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              '${medicine.sku} · Bin ${medicine.bin}',
+                              style: text.bodySmall,
+                            ),
+                            const Divider(),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final (label, value) in [
+                                  (
+                                    'Available',
+                                    stockCount(medicine.availablePacks),
+                                  ),
+                                  (
+                                    'Reserved',
+                                    stockCount(medicine.reservedPacks),
+                                  ),
+                                  ('Earliest expiry', medicine.earliestExpiry),
+                                ])
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(label, style: text.bodySmall),
+                                        Text(
+                                          value,
+                                          style: label == 'Available'
+                                              ? text.titleLarge?.copyWith(
+                                                  color: AppColors.primaryBlue,
+                                                )
+                                              : text.titleSmall,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    child: TextButton.icon(
+                      onPressed: () =>
+                          showInventoryItemPreview(context, medicine),
+                      icon: const Icon(Icons.view_in_ar_outlined),
+                      label: Text(
+                        isArabic ? 'عرض ثلاثي الأبعاد' : 'View in 3D',
+                        semanticsLabel: isArabic
+                            ? 'عرض $name ثلاثي الأبعاد'
+                            : 'View $name in 3D',
+                      ),
+                    ),
                   ),
                 ],
               ),
