@@ -7,6 +7,13 @@ import '../../features/common/sign_in_screen.dart';
 import '../../features/common/splash_screen.dart';
 import '../../features/dispatcher/dispatcher_shell.dart';
 import '../../features/driver/driver_shell.dart';
+import '../../features/pharmacy/cart_screen.dart';
+import '../../features/pharmacy/checkout_screen.dart';
+import '../../features/pharmacy/medicine_catalog_screen.dart';
+import '../../features/pharmacy/medicine_detail_screen.dart';
+import '../../features/pharmacy/order_confirmation_screen.dart';
+import '../../features/pharmacy/order_list_screen.dart';
+import '../../features/pharmacy/order_tracking_screen.dart';
 import '../../features/pharmacy/pharmacy_shell.dart';
 import '../../features/warehouse/warehouse_shell.dart';
 import '../../models/role.dart';
@@ -36,6 +43,38 @@ abstract final class AppRouter {
       // Role shells (each builds its screens; base registers dashboards).
       case AppRoutes.pharmacyDashboard:
         return _page(const PharmacyShell(), settings);
+      case AppRoutes.medicineCatalog:
+        return _page(const MedicineCatalogScreen(), settings);
+      case AppRoutes.medicineDetail:
+        return _page(
+          MedicineDetailScreen(
+            medicineId: AppRoutes.readId(
+              settings.arguments,
+              AppRoutes.argMedicineId,
+            ),
+          ),
+          settings,
+        );
+      case AppRoutes.cart:
+        return _page(const CartScreen(), settings);
+      case AppRoutes.checkout:
+        return _page(const CheckoutScreen(), settings);
+      case AppRoutes.orderConfirmation:
+        return _page(
+          OrderConfirmationScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
+      case AppRoutes.orderList:
+        return _page(const OrderListScreen(), settings);
+      case AppRoutes.orderTracking:
+        return _page(
+          OrderTrackingScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
       case AppRoutes.warehouseDashboard:
         return _page(const WarehouseShell(), settings);
       case AppRoutes.dispatcherFleet:
