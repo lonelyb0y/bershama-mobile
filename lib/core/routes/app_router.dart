@@ -10,7 +10,12 @@ import '../../features/dispatcher/dispatcher_shell.dart';
 import '../../features/dispatcher/route_plan_screen.dart';
 import '../../features/dispatcher/shipment_assignment_screen.dart';
 import '../../features/dispatcher/shipment_monitoring_screen.dart';
+import '../../features/driver/assigned_route_screen.dart';
+import '../../features/driver/completed_receipt_screen.dart';
+import '../../features/driver/current_stop_screen.dart';
+import '../../features/driver/delivery_details_screen.dart';
 import '../../features/driver/driver_shell.dart';
+import '../../features/driver/proof_of_delivery_screen.dart';
 import '../../features/pharmacy/cart_screen.dart';
 import '../../features/pharmacy/checkout_screen.dart';
 import '../../features/pharmacy/medicine_catalog_screen.dart';
@@ -141,6 +146,27 @@ abstract final class AppRouter {
         );
       case AppRoutes.driverDashboard:
         return _page(const DriverShell(), settings);
+      case AppRoutes.assignedRoute:
+        return _page(const DriverRouteStopsScreen(), settings);
+      case AppRoutes.currentStop:
+      case AppRoutes.deliveryDetails:
+      case AppRoutes.proofOfDelivery:
+      case AppRoutes.completedReceipt:
+        final orderId = AppRoutes.readId(
+          settings.arguments,
+          AppRoutes.argOrderId,
+        );
+        final screen = switch (name) {
+          AppRoutes.currentStop => DriverCurrentStopScreen(orderId: orderId),
+          AppRoutes.deliveryDetails => DriverDeliveryDetailsScreen(
+            orderId: orderId,
+          ),
+          AppRoutes.proofOfDelivery => DriverProofOfDeliveryScreen(
+            orderId: orderId,
+          ),
+          _ => DriverCompletedReceiptScreen(orderId: orderId),
+        };
+        return _page(screen, settings);
     }
 
     // Registered-but-not-yet-implemented screens → titled stub (no crash).
