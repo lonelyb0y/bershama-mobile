@@ -15,6 +15,11 @@ import '../../features/pharmacy/order_confirmation_screen.dart';
 import '../../features/pharmacy/order_list_screen.dart';
 import '../../features/pharmacy/order_tracking_screen.dart';
 import '../../features/pharmacy/pharmacy_shell.dart';
+import '../../features/warehouse/batch_fefo_screen.dart';
+import '../../features/warehouse/dispatch_ready_screen.dart';
+import '../../features/warehouse/incoming_receiving_screen.dart';
+import '../../features/warehouse/inventory_screen.dart';
+import '../../features/warehouse/pick_pack_screen.dart';
 import '../../features/warehouse/warehouse_shell.dart';
 import '../../models/role.dart';
 import '../widgets/screen_stub.dart';
@@ -40,7 +45,7 @@ abstract final class AppRouter {
       case AppRoutes.account:
         return _page(const AccountSecurityScreen(), settings);
 
-      // Role shells (each builds its screens; base registers dashboards).
+      // Role dashboards and workflow screens.
       case AppRoutes.pharmacyDashboard:
         return _page(const PharmacyShell(), settings);
       case AppRoutes.medicineCatalog:
@@ -77,6 +82,34 @@ abstract final class AppRouter {
         );
       case AppRoutes.warehouseDashboard:
         return _page(const WarehouseShell(), settings);
+      case AppRoutes.inventory:
+        return _page(const InventoryScreen(), settings);
+      case AppRoutes.batchFefo:
+        return _page(
+          BatchFefoScreen(
+            medicineId: AppRoutes.readId(
+              settings.arguments,
+              AppRoutes.argMedicineId,
+            ),
+          ),
+          settings,
+        );
+      case AppRoutes.incomingReceiving:
+        return _page(const IncomingReceivingScreen(), settings);
+      case AppRoutes.pickPack:
+        return _page(
+          PickPackScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
+      case AppRoutes.dispatchReady:
+        return _page(
+          DispatchReadyScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
       case AppRoutes.dispatcherFleet:
         return _page(const DispatcherShell(), settings);
       case AppRoutes.driverDashboard:
