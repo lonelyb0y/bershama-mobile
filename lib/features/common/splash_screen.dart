@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
 
@@ -26,11 +27,30 @@ class SplashScreen extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.screenInset),
-                child: AppButton(
-                  label: 'Continue',
-                  onPressed: () =>
-                      Navigator.of(context)
-                          .pushReplacementNamed(AppRoutes.signIn),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppButton(
+                      label: 'Continue',
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pushReplacementNamed(AppRoutes.signIn),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.white,
+                          side: const BorderSide(color: AppColors.white),
+                        ),
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .pushNamed(AppRoutes.roleSelection),
+                        child: const Text('Open demo accounts'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

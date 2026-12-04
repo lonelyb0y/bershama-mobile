@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
@@ -123,6 +124,15 @@ class AccountSecurityScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.switch_account_outlined),
+            label: const Text('Switch demo workspace'),
+            onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
+              AppRoutes.roleSelection,
+              ModalRoute.withName(AppRouter.dashboardFor(user.role)),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           FilledButton.icon(
             icon: const Icon(Icons.logout),
             label: const Text('Sign out'),

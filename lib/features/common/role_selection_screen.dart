@@ -137,7 +137,8 @@ class RoleSelectionScreen extends StatelessWidget {
 
   void _continue(BuildContext context, AppUser user) {
     context.read<SessionNotifier>().signIn(user);
-    Navigator.of(context)
-        .pushReplacementNamed(AppRouter.dashboardFor(user.role));
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRouter.dashboardFor(user.role), (_) => false);
   }
 }
