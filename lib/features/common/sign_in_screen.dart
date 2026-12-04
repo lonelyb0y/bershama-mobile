@@ -103,11 +103,12 @@ class _SignInScreenState extends State<SignInScreen> {
                     value: _remember,
                     onChanged: (v) => setState(() => _remember = v ?? false),
                   ),
-                  const Text(
-                    'Remember me',
-                    style: TextStyle(fontSize: 14, color: AppColors.ink),
+                  const Expanded(
+                    child: Text(
+                      'Remember me',
+                      style: TextStyle(fontSize: 14, color: AppColors.ink),
+                    ),
                   ),
-                  const Spacer(),
                   TextButton(
                     onPressed: () => showAppSnackBar(
                       context,
