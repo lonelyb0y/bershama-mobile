@@ -1,6 +1,6 @@
 # Bershama Phase 2 — رسايل واتساب + تصويت (Egyptian Arabic / مصري، بسيط، من غير تعقيدات)
 
-الخطة الكاملة (بالإنجليزي، 45 task): `docs/superpowers/plans/2026-11-28-bershama-phase2-flutter-ui.md`
+الخطة الكاملة (بالإنجليزي، 45 task): [خطة Phase 2](2026-11-28-bershama-phase2-flutter-ui.md).
 التنفيذ: **subagents** (subagent-driven) لما الفريق يرد وتقول "ابدأ". 
 قواعد عامة لكل حد: Flutter **UI بس**، **مفيش API/backend/database**، البيانات **mock في Dart**، **مفيش hard-coded colors/font sizes**، `flutter analyze` **صفر errors** + `flutter test` **كله أخضر**، branch + PR، commit بتاعك، screenshot لكل شاشة. 
 **Done =** analyze نظيف + tests نجحت + الشاشة زي Figma + screenshot + PR.
@@ -198,5 +198,5 @@
 • **تاسكاتك مكتوبة ومحددة** — لو حاجة مش واضحة قول على طول. 
 • **Poll**: رد بـ "تمام ✅" أو "عايز أعيد التوزيع 🔄" أو "مش هقدر 🙏". 
 • **الفريق ناقص واحد (Rana مسحت)** → التاسكات الأخيرة (T37–T45) تتقسم لو حد فاضي. 
-• الخطة الكاملة (بالإنجليزي): `docs/superpowers/plans/2026-11-28-bershama-phase2-flutter-ui.md`. 
+• الخطة الكاملة (بالإنجليزي): [خطة Phase 2](2026-11-28-bershama-phase2-flutter-ui.md).
 • **التنفيذ بالـ subagents** لما تردوا وتقول "ابدأ". 
