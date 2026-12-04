@@ -5,7 +5,11 @@ import '../../features/common/notifications_screen.dart';
 import '../../features/common/role_selection_screen.dart';
 import '../../features/common/sign_in_screen.dart';
 import '../../features/common/splash_screen.dart';
+import '../../features/dispatcher/assignment_queue_screen.dart';
 import '../../features/dispatcher/dispatcher_shell.dart';
+import '../../features/dispatcher/route_plan_screen.dart';
+import '../../features/dispatcher/shipment_assignment_screen.dart';
+import '../../features/dispatcher/shipment_monitoring_screen.dart';
 import '../../features/driver/driver_shell.dart';
 import '../../features/pharmacy/cart_screen.dart';
 import '../../features/pharmacy/checkout_screen.dart';
@@ -112,6 +116,29 @@ abstract final class AppRouter {
         );
       case AppRoutes.dispatcherFleet:
         return _page(const DispatcherShell(), settings);
+      case AppRoutes.assignmentQueue:
+        return _page(const AssignmentQueueScreen(), settings);
+      case AppRoutes.shipmentAssignment:
+        return _page(
+          ShipmentAssignmentScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
+      case AppRoutes.routePlan:
+        return _page(
+          RoutePlanScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
+      case AppRoutes.shipmentMonitoring:
+        return _page(
+          ShipmentMonitoringScreen(
+            orderId: AppRoutes.readId(settings.arguments, AppRoutes.argOrderId),
+          ),
+          settings,
+        );
       case AppRoutes.driverDashboard:
         return _page(const DriverShell(), settings);
     }
