@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_constants.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
@@ -23,6 +24,8 @@ class FigmaScreenScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.trailing,
     this.heroColor = AppColors.navy,
+    this.showBack = false,
+    this.showNotifications = true,
   });
 
   final String eyebrow;
@@ -33,9 +36,17 @@ class FigmaScreenScaffold extends StatelessWidget {
   final Widget? bottomNavigationBar;
   final Widget? trailing;
   final Color heroColor;
+  final bool showBack;
+  final bool showNotifications;
 
   @override
   Widget build(BuildContext context) {
+    final routeName = ModalRoute.of(context)?.settings.name;
+    final canNotify =
+        showNotifications &&
+        routeName != AppRoutes.notifications &&
+        routeName != AppRoutes.signIn &&
+        routeName != AppRoutes.roleSelection;
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: Column(
@@ -47,6 +58,8 @@ class FigmaScreenScaffold extends StatelessWidget {
             date: date,
             trailing: trailing,
             color: heroColor,
+            showBack: showBack && Navigator.canPop(context),
+            showNotifications: canNotify,
           ),
           Expanded(
             child: DecoratedBox(
@@ -69,6 +82,8 @@ class _Hero extends StatelessWidget {
     required this.date,
     this.trailing,
     required this.color,
+    required this.showBack,
+    required this.showNotifications,
   });
 
   final String eyebrow;
@@ -77,6 +92,8 @@ class _Hero extends StatelessWidget {
   final String date;
   final Widget? trailing;
   final Color color;
+  final bool showBack;
+  final bool showNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -98,47 +115,75 @@ class _Hero extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Text(
-                    eyebrow.toUpperCase(),
-                    style: const TextStyle(
-                      fontFamily: AppTypography.fontFamily,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.cyan,
-                      letterSpacing: 0.6,
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      eyebrow.toUpperCase(),
+                      style: const TextStyle(
+                        fontFamily: AppTypography.fontFamily,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.cyan,
+                        letterSpacing: 0.6,
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    date,
-                    style: const TextStyle(
-                      fontFamily: AppTypography.fontFamily,
-                      fontSize: 12,
-                      color: AppColors.heroDate,
+                  if (date.isNotEmpty) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        date,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.fontFamily,
+                          fontSize: 12,
+                          color: AppColors.heroDate,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                title,
-                maxLines: 2,
-                style: const TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  height: 1.15,
-                  color: AppColors.white,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 14,
-                  color: AppColors.heroSubtitle,
-                ),
+              Row(
+                children: [
+                  if (showBack) const BackButton(color: AppColors.white),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontFamily: AppTypography.fontFamily,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            fontFamily: AppTypography.fontFamily,
+                            fontSize: 14,
+                            color: AppColors.heroSubtitle,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (showNotifications)
+                    IconButton(
+                      color: AppColors.white,
+                      icon: const Icon(Icons.notifications_none),
+                      tooltip: 'Notifications',
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pushNamed(AppRoutes.notifications),
+                    ),
+                ],
               ),
               if (trailing != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.md),

@@ -5,6 +5,7 @@ import 'core/constants/app_constants.dart';
 import 'core/routes/app_router.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'data/repositories/order_repository.dart';
 import 'state/cart_notifier.dart';
 import 'state/session_notifier.dart';
 
@@ -18,6 +19,9 @@ class BershamaApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<SessionNotifier>(
           create: (_) => SessionNotifier(),
+        ),
+        ChangeNotifierProvider<OrderRepository>(
+          create: (_) => OrderRepository(),
         ),
         ChangeNotifierProvider<CartNotifier>(
           create: (_) {
@@ -35,6 +39,9 @@ class BershamaApp extends StatelessWidget {
             darkTheme: AppTheme.dark(),
             themeMode: session.themeMode,
             initialRoute: AppRoutes.splash,
+            onGenerateInitialRoutes: (name) => [
+              AppRouter.onGenerateRoute(RouteSettings(name: name)),
+            ],
             onGenerateRoute: AppRouter.onGenerateRoute,
           );
         },

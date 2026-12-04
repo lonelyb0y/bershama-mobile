@@ -64,6 +64,7 @@ flutter:
   # assets/icons; no network asset loading is used.
   assets:
     - assets/images/
+    - assets/images/figma-export/
     - assets/icons/
 
   # Inter throughout (Figma design system). Bundled TTFs, offline-safe.

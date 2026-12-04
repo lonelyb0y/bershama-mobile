@@ -1,0 +1,158 @@
+import 'package:bershama_mobile/core/constants/app_constants.dart';
+import 'package:bershama_mobile/data/mock/mock_orders.dart';
+import 'package:bershama_mobile/data/repositories/order_repository.dart';
+import 'package:bershama_mobile/models/order_status.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const id = AppConstants.sharedOrderId;
+const manifest = {'PND-500-24': 20, 'AUG-1G-14': 10, 'GLU-500-50': 15};
+
+void main() {
+  late OrderRepository repo;
+  late int changes;
+  setUp(() {
+    repo = OrderRepository();
+    changes = 0;
+    repo.addListener(() => changes++);
+  });
+  tearDown(() => repo.dispose());
+
+  bool pack({Map<String, int> counts = manifest, bool seals = true}) =>
+      repo.completePacking(id, verifiedPacks: counts, sealsVerified: seals);
+
+  bool assign({
+    String driver = 'Ahmed Hassan',
+    String vehicle = 'CAI-214',
+    String route = 'CE-04',
+  }) => repo.assign(id, driverId: driver, vehicleId: vehicle, routeId: route);
+
+  bool confirm({
+    String recipient = 'Dr. Mariam Adel',
+    bool seals = true,
+    bool signature = true,
+    num cash = 4050,
+  }) => repo.confirmDelivery(
+    id,
+    recipient: recipient,
+    sealsVerified: seals,
+    signatureConfirmed: signature,
+    cashCollectedEgp: cash,
+  );
+
+  test(
+    'checkout replaces only the untouched demo row with valid stock',
+    () async {
+      expect(repo.linePacks, manifest);
+      expect(() => repo.linePacks.clear(), throwsUnsupportedError);
+      expect(() => repo.orders.clear(), throwsUnsupportedError);
+      expect(repo.byId('missing'), isNull);
+      for (final invalid in [
+        <String, int>{},
+        {'UNKNOWN': 2},
+        {'PND-500-24': 0},
+        {'PND-500-24': -1},
+        {'AUG-1G-14': 421},
+      ]) {
+        expect(repo.placeDemoOrder(invalid, deliverySlot: 'Today'), isNull);
+      }
+      expect(repo.placeDemoOrder(manifest, deliverySlot: ' '), isNull);
+      expect(changes, 0);
+      final cart = {' PND-500-24 ': 2, 'GLU-500-50': 1};
+      final placed = repo.placeDemoOrder(cart, deliverySlot: ' Today · 12:00 ');
+      expect(placed!.id, id);
+      expect(placed.packCount, 3);
+      expect(placed.itemCount, 2);
+      expect(placed.totalEgp, 204);
+      expect(repo.deliverySlot, 'Today · 12:00');
+      cart.clear();
+      expect(repo.linePacks, {'PND-500-24': 2, 'GLU-500-50': 1});
+      expect(await repo.fetchById(id), same(placed));
+      expect(await repo.fetchSharedOrder(), same(placed));
+      expect(await repo.fetchAll(), [placed, ...mockOrders.skip(1)]);
+      expect(repo.placeDemoOrder(manifest, deliverySlot: 'Tomorrow'), isNull);
+      expect(pack(), isFalse);
+      expect(pack(counts: const {'GLU-500-50': 1, 'PND-500-24': 2}), isTrue);
+      expect(changes, 2);
+    },
+  );
+
+  test(
+    'packing, queue, assignment and release lead to a single valid proof',
+    () async {
+      expect(repo.enqueue(id), isFalse);
+      expect(assign(), isFalse);
+      expect(repo.releaseRoute(id), isFalse);
+      expect(confirm(), isFalse);
+      expect(repo.reportProblem(id, reason: 'Not delivered'), isFalse);
+      expect(pack(seals: false), isFalse);
+      expect(pack(counts: const {'PND-500-24': 45}), isFalse);
+      expect(
+        repo.completePacking(
+          mockOrders[1].id,
+          verifiedPacks: manifest,
+          sealsVerified: true,
+        ),
+        isFalse,
+      );
+      expect(changes, 0);
+      expect(pack(), isTrue);
+      expect(repo.byId(id)!.lifecycle, OrderLifecycle.prepared);
+      expect(repo.byId(id)!.status, OrderStatus.picking);
+      expect(pack(), isFalse);
+      expect(repo.placeDemoOrder(manifest, deliverySlot: 'Today'), isNull);
+      expect(assign(), isFalse);
+      expect(repo.enqueue(id), isTrue);
+      expect(repo.queued, isTrue);
+      expect(repo.enqueue(id), isFalse);
+      expect(assign(driver: 'Unavailable'), isFalse);
+      expect(assign(vehicle: 'CAI-999'), isFalse);
+      expect(assign(route: 'CE-99'), isFalse);
+      expect(repo.releaseRoute(id), isFalse);
+      expect(assign(), isTrue);
+      expect(repo.assignment, (
+        driverId: 'Ahmed Hassan',
+        vehicleId: 'CAI-214',
+        routeId: 'CE-04',
+      ));
+      expect(assign(vehicle: 'CAI-306'), isFalse);
+      expect(repo.releaseRoute(id), isTrue);
+      expect(repo.byId(id)!.lifecycle, OrderLifecycle.dispatched);
+      expect(repo.byId(id)!.status, OrderStatus.inTransit);
+      expect(repo.releaseRoute(id), isFalse);
+      expect(confirm(recipient: ' '), isFalse);
+      expect(confirm(cash: 4000), isFalse);
+      expect(confirm(cash: double.nan), isFalse);
+      expect(confirm(seals: false), isFalse);
+      expect(confirm(signature: false), isFalse);
+      expect(changes, 4);
+      expect(repo.proof, isNull);
+      expect(confirm(recipient: '  Demo recipient  '), isTrue);
+      expect(repo.proof, (recipient: 'Demo recipient', cashCollectedEgp: 4050));
+      expect(
+        (await repo.fetchSharedOrder())!.lifecycle,
+        OrderLifecycle.delivered,
+      );
+      expect((await repo.fetchAll()).first.status, OrderStatus.delivered);
+      expect(confirm(), isFalse);
+      expect(repo.reportProblem(id, reason: 'Already delivered'), isFalse);
+      expect(repo.problemReason, isNull);
+      expect(changes, 5);
+    },
+  );
+
+  test('problem is a terminal alternative to proof', () {
+    expect(pack(), isTrue);
+    expect(repo.enqueue(id), isTrue);
+    expect(assign(vehicle: 'CAI-306'), isTrue);
+    expect(repo.releaseRoute(id), isTrue);
+    expect(repo.reportProblem(id, reason: '  '), isFalse);
+    expect(repo.reportProblem(id, reason: '  Outlet closed  '), isTrue);
+    expect(repo.byId(id)!.status, OrderStatus.exception);
+    expect(repo.byId(id)!.lifecycle, OrderLifecycle.problemReported);
+    expect(repo.problemReason, 'Outlet closed');
+    expect(repo.reportProblem(id, reason: 'Second attempt'), isFalse);
+    expect(confirm(), isFalse);
+    expect(repo.proof, isNull);
+    expect(changes, 5);
+  });
+}

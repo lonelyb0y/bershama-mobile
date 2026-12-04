@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
+import '../../data/mock/mock_users.dart';
 import '../../state/session_notifier.dart';
 
 /// 05 Account & security. Copy from Figma `11:11698`. Theme toggle + sign out.
@@ -16,12 +17,14 @@ class AccountSecurityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final session = context.watch<SessionNotifier>();
-    final user = session.user;
+    final user = session.user ?? mockUsers.first;
+    final workplace = user.workplace.trim();
 
     return FigmaScreenScaffold(
-      eyebrow: 'PHARMACY · DEMO WORKSPACE',
+      eyebrow: '${user.role.shortLabel} · DEMO WORKSPACE',
       title: 'Account & security',
       subtitle: 'Manage your professional workspace',
+      showBack: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenInset,
@@ -39,26 +42,29 @@ class AccountSecurityScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
+                      Text(user.name, style: theme.textTheme.titleMedium),
                       Text(
-                        user?.name ?? 'Dr. Mariam Adel',
-                        style: theme.textTheme.titleMedium,
+                        workplace.isEmpty
+                            ? user.role.title
+                            : '${user.role.title} · $workplace',
+                        style: theme.textTheme.bodySmall,
                       ),
-                      Text(
-                        'Pharmacy Manager · Al Shifa Pharmacy',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const Text(
-                        'mariam.adel@alshifa.example',
-                        style: TextStyle(fontSize: 14, color: AppColors.slate),
-                      ),
+                      if (user.email.trim().isNotEmpty)
+                        Text(
+                          user.email,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.slate,
+                          ),
+                        ),
                       const SizedBox(height: AppSpacing.sm),
-                      const Row(
+                      const Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
                         children: <Widget>[
                           _Tag(
                             label: 'Verified account',
                             color: AppColors.delivered,
                           ),
-                          SizedBox(width: AppSpacing.sm),
                           _Tag(
                             label: 'Demo profile',
                             color: AppColors.primaryBlue,
@@ -103,12 +109,15 @@ class AccountSecurityScreen extends StatelessWidget {
                   subtitle: 'Order and stock updates',
                 ),
                 const Divider(height: AppSpacing.xl),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Dark theme'),
-                  subtitle: const Text('Light / dark (B.3)'),
-                  value: session.themeMode == ThemeMode.dark,
-                  onChanged: session.toggleDark,
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Dark theme'),
+                    subtitle: const Text('Light / dark (B.3)'),
+                    value: session.themeMode == ThemeMode.dark,
+                    onChanged: session.toggleDark,
+                  ),
                 ),
               ],
             ),
