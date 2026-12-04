@@ -27,11 +27,16 @@ class DispatchReadyScreen extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
     final repository = context.read<OrderRepository>();
-    if (repository.enqueue(id) || repository.queued) {
-      Navigator.of(context).pushNamed(AppRoutes.assignmentQueue);
+    if (repository.enqueue(id)) {
+      _openQueue(context);
     } else {
       showAppSnackBar(context, 'Shipment is not ready for the dispatch queue.');
     }
+  }
+
+  void _openQueue(BuildContext context) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    Navigator.of(context).pushNamed(AppRoutes.assignmentQueue);
   }
 
   @override
@@ -91,7 +96,7 @@ class DispatchReadyScreen extends StatelessWidget {
       action: AppButton(
         label: queued ? 'Open dispatch queue' : 'Send to dispatch queue',
         onPressed: queued
-            ? () => Navigator.of(context).pushNamed(AppRoutes.assignmentQueue)
+            ? () => _openQueue(context)
             : stage == OrderLifecycle.prepared
             ? () => _handoff(context, order.id)
             : null,

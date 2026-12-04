@@ -102,13 +102,21 @@ void main() {
         nav.pop();
         await tester.pumpAndSettle();
         expect(find.text('Send to dispatch queue'), findsNothing);
-        await tap(tester, find.text('Open dispatch queue'));
+        final openQueue = tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Open dispatch queue'),
+            )
+            .onPressed!;
+        openQueue();
+        openQueue();
+        await tester.pumpAndSettle();
         expect(
           ModalRoute.of(tester.element(find.byType(Scaffold)))?.settings.name,
           AppRoutes.assignmentQueue,
         );
         nav.pop();
         await tester.pumpAndSettle();
+        expect(find.text('Ready for dispatch'), findsOneWidget);
         await tap(tester, find.text('Account'));
         expect(find.text('Account & security'), findsOneWidget);
       },
