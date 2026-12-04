@@ -8,6 +8,9 @@
 - **Roles:** Pharmacy Manager · Warehouse/Hub Administrator · Logistics Dispatcher · Delivery Driver.
 - **Order status:** `Submitted → Prepared → Dispatched → Delivered or Problem Reported`; shared order `#BS-261104-0842`, `EGP 4,050`, `45 packs / 3 cartons / 8.4 kg`, `SH-1104-27`, `CE-04`, `CAI-214`, COD, Cairo UTC+2.
 
+> **New to the project?** Read [`docs/HANDOFF.md`](docs/HANDOFF.md) first — verified
+> state, the 21 remaining screens, the file map and the per-screen recipe.
+
 ## Project structure (`lib/`)
 
 ```
