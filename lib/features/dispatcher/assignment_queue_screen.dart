@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/app_strings.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -90,7 +93,7 @@ class _AssignmentQueueScreenState extends State<AssignmentQueueScreen> {
             children: [
               for (final tab in _QueueTab.values)
                 ChoiceChip(
-                  label: Text(tab.label),
+                  label: LText(tab.label),
                   labelStyle: tab == _tab
                       ? const TextStyle(color: AppColors.onPrimary)
                       : null,
@@ -156,7 +159,7 @@ class _AssignmentQueueScreenState extends State<AssignmentQueueScreen> {
                     )
                   else ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text('Waiting for warehouse', style: text.labelLarge),
+                    LText('Waiting for warehouse', style: text.labelLarge),
                   ],
                 ],
               ),
@@ -164,7 +167,7 @@ class _AssignmentQueueScreenState extends State<AssignmentQueueScreen> {
           else
             const EmptyState(title: 'No matching shipments'),
           dispatcherGap,
-          Text('Demo queue · Warehouse handoff', style: text.bodySmall),
+          LText('Demo queue · Warehouse handoff', style: text.bodySmall),
         ],
       ),
     );

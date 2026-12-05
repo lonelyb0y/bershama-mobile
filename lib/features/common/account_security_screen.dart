@@ -6,8 +6,10 @@ import '../../core/routes/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_language_menu.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
 import '../../data/mock/mock_users.dart';
+import '../../l10n/app_strings.dart';
 import '../../state/session_notifier.dart';
 
 /// 05 Account & security. Copy from Figma `11:11698`. Theme toggle + sign out.
@@ -46,8 +48,8 @@ class AccountSecurityScreen extends StatelessWidget {
                       Text(user.name, style: theme.textTheme.titleMedium),
                       Text(
                         workplace.isEmpty
-                            ? user.role.title
-                            : '${user.role.title} · $workplace',
+                            ? context.tr(user.role.title)
+                            : '${context.tr(user.role.title)} · $workplace',
                         style: theme.textTheme.bodySmall,
                       ),
                       if (user.email.trim().isNotEmpty)
@@ -79,7 +81,7 @@ class AccountSecurityScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Text('Security', style: theme.textTheme.titleMedium),
+          Text(context.tr('Security'), style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.md),
           const AppCard(
             child: Column(
@@ -95,14 +97,18 @@ class AccountSecurityScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Text('Workspace preferences', style: theme.textTheme.titleMedium),
+          Text(
+            context.tr('Workspace preferences'),
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.md),
           AppCard(
             child: Column(
               children: <Widget>[
-                const _Row(
+                _Row(
                   title: 'Language',
-                  subtitle: 'English · Egypt (EGP)',
+                  subtitle: context.isArabic ? 'العربية' : 'English',
+                  trailing: const AppLanguageMenu(),
                 ),
                 const Divider(height: AppSpacing.xl),
                 const _Row(
@@ -114,8 +120,8 @@ class AccountSecurityScreen extends StatelessWidget {
                   type: MaterialType.transparency,
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Dark theme'),
-                    subtitle: const Text('Light / dark (B.3)'),
+                    title: Text(context.tr('Dark theme')),
+                    subtitle: Text(context.tr('Light / dark (B.3)')),
                     value: session.themeMode == ThemeMode.dark,
                     onChanged: session.toggleDark,
                   ),
@@ -126,7 +132,7 @@ class AccountSecurityScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           OutlinedButton.icon(
             icon: const Icon(Icons.switch_account_outlined),
-            label: const Text('Switch demo workspace'),
+            label: Text(context.tr('Switch demo workspace')),
             onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
               AppRoutes.roleSelection,
               ModalRoute.withName(AppRouter.dashboardFor(user.role)),
@@ -135,7 +141,7 @@ class AccountSecurityScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           FilledButton.icon(
             icon: const Icon(Icons.logout),
-            label: const Text('Sign out'),
+            label: Text(context.tr('Sign out')),
             onPressed: () {
               context.read<SessionNotifier>().signOut();
               Navigator.of(context)
@@ -162,7 +168,7 @@ class _Tag extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        label,
+        context.tr(label),
         style: TextStyle(
           fontSize: 12,
           color: color,
@@ -187,10 +193,13 @@ class _Row extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                context.tr(title),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const SizedBox(height: 4),
               Text(
-                subtitle,
+                context.tr(subtitle),
                 style: const TextStyle(fontSize: 14, color: AppColors.slate),
               ),
             ],

@@ -4,6 +4,8 @@ import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_language_menu.dart';
+import '../../l10n/app_strings.dart';
 
 /// 01 Branded splash. Image from `00 Start Screen.svg` (Figma export).
 /// `Continue` → 02.
@@ -22,6 +24,12 @@ class SplashScreen extends StatelessWidget {
             errorBuilder: (context, error, stack) =>
                 const ColoredBox(color: Color(0xFF071329)),
           ),
+          const SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: AppLanguageMenu(onDark: true),
+            ),
+          ),
           SafeArea(
             child: Align(
               alignment: Alignment.bottomCenter,
@@ -31,7 +39,7 @@ class SplashScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AppButton(
-                      label: 'Continue',
+                      label: context.tr('Continue'),
                       onPressed: () =>
                           Navigator.of(context)
                               .pushReplacementNamed(AppRoutes.signIn),
@@ -47,7 +55,7 @@ class SplashScreen extends StatelessWidget {
                         onPressed: () =>
                             Navigator.of(context)
                                 .pushNamed(AppRoutes.roleSelection),
-                        child: const Text('Open demo accounts'),
+                        child: Text(context.tr('Open demo accounts')),
                       ),
                     ),
                   ],

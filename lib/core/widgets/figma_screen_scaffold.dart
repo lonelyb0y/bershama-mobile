@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/assistant/demo_helper_sheet.dart';
+import '../../l10n/app_strings.dart';
+import '../../state/session_notifier.dart';
 import '../constants/app_constants.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_colors.dart';
@@ -42,6 +46,14 @@ class FigmaScreenScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final routeName = ModalRoute.of(context)?.settings.name;
+    final canHelp =
+        const {
+          AppRoutes.pharmacyDashboard,
+          AppRoutes.warehouseDashboard,
+          AppRoutes.dispatcherFleet,
+          AppRoutes.driverDashboard,
+        }.contains(routeName) &&
+        (context.watch<SessionNotifier?>()?.isSignedIn ?? false);
     final canNotify =
         showNotifications &&
         routeName != AppRoutes.notifications &&
@@ -67,7 +79,11 @@ class FigmaScreenScaffold extends StatelessWidget {
                 color: heroColor,
                 showBack: canGoBack,
                 showNotifications: canNotify,
-                compact: keyboardOpen && constraints.maxHeight < 300,
+                showHelp: canHelp,
+                compact:
+                    (keyboardOpen && constraints.maxHeight < 300) ||
+                    (constraints.maxHeight < 560 &&
+                        MediaQuery.textScalerOf(context).scale(16) > 24),
               ),
             Expanded(child: body ?? const SizedBox.shrink()),
           ],
@@ -88,6 +104,7 @@ class _Hero extends StatelessWidget {
     required this.color,
     required this.showBack,
     required this.showNotifications,
+    required this.showHelp,
     required this.compact,
   });
 
@@ -99,6 +116,7 @@ class _Hero extends StatelessWidget {
   final Color color;
   final bool showBack;
   final bool showNotifications;
+  final bool showHelp;
   final bool compact;
 
   @override
@@ -119,13 +137,15 @@ class _Hero extends StatelessWidget {
                   if (showBack) const BackButton(color: AppColors.white),
                   Expanded(
                     child: Text(
-                      title,
+                      context.tr(title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall
                           ?.copyWith(color: AppColors.white),
                     ),
                   ),
+                  if (showHelp) const _HelpAction(),
+                  if (showNotifications) const _NotificationsAction(),
                 ],
               ),
             ),
@@ -154,7 +174,7 @@ class _Hero extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      eyebrow.toUpperCase(),
+                      context.tr(eyebrow).toUpperCase(),
                       style: const TextStyle(
                         fontFamily: AppTypography.fontFamily,
                         fontSize: 12,
@@ -168,7 +188,7 @@ class _Hero extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        date,
+                        context.tr(date),
                         textAlign: TextAlign.end,
                         style: const TextStyle(
                           fontFamily: AppTypography.fontFamily,
@@ -189,7 +209,7 @@ class _Hero extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                          context.tr(title),
                           style: const TextStyle(
                             fontFamily: AppTypography.fontFamily,
                             fontSize: 32,
@@ -200,7 +220,7 @@ class _Hero extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          subtitle,
+                          context.tr(subtitle),
                           style: const TextStyle(
                             fontFamily: AppTypography.fontFamily,
                             fontSize: 14,
@@ -210,15 +230,8 @@ class _Hero extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (showNotifications)
-                    IconButton(
-                      color: AppColors.white,
-                      icon: const Icon(Icons.notifications_none),
-                      tooltip: 'Notifications',
-                      onPressed: () =>
-                          Navigator.of(context)
-                              .pushNamed(AppRoutes.notifications),
-                    ),
+                  if (showHelp) const _HelpAction(),
+                  if (showNotifications) const _NotificationsAction(),
                 ],
               ),
               if (trailing != null) ...<Widget>[
@@ -229,6 +242,34 @@ class _Hero extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HelpAction extends StatelessWidget {
+  const _HelpAction();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      color: AppColors.white,
+      icon: const Icon(Icons.chat_bubble_outline),
+      tooltip: context.tr('Help'),
+      onPressed: () => showDemoHelper(context),
+    );
+  }
+}
+
+class _NotificationsAction extends StatelessWidget {
+  const _NotificationsAction();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      color: AppColors.white,
+      icon: const Icon(Icons.notifications_none),
+      tooltip: context.tr('Notifications'),
+      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.notifications),
     );
   }
 }

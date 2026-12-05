@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/app_strings.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -56,13 +59,17 @@ class WarehouseShell extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
             children: <Widget>[
-              Text('Fulfilment this week', style: theme.textTheme.titleMedium),
-              const Text(
+              LText('Fulfilment this week', style: theme.textTheme.titleMedium),
+              LText(
                 '126 orders',
-                style: TextStyle(fontSize: 14, color: AppColors.primaryBlue),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.brightness == Brightness.dark
+                      ? theme.colorScheme.tertiary
+                      : AppColors.primaryBlue,
+                ),
               ),
             ],
           ),
@@ -94,14 +101,20 @@ class WarehouseShell extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Text('Shift priorities', style: theme.textTheme.titleMedium),
+              LText('Shift priorities', style: theme.textTheme.titleMedium),
               TextButton(
+                style: theme.brightness == Brightness.dark
+                    ? TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.tertiary,
+                      )
+                    : null,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(AppRoutes.inventory),
-                child: const Text('View all'),
+                child: const LText('View all'),
               ),
             ],
           ),

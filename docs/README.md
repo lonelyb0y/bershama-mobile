@@ -2,7 +2,8 @@
 
 **Bershama** — Pharmaceutical Logistics & Distribution mobile app. Flutter Phase 2 UI implementation of the Phase 1 Bershama design.
 
-- **UI only. No APIs / no backend / no database.** All data is mock (dummy) data in Dart.
+- **Phase 2 submission:** [pinned UI-only source](https://github.com/lonelyb0y/bershama-mobile/tree/3d7cf08ef8251de606957e8b4169c0a37f4d5ba8). It has no API, backend, or database.
+- **Feature build:** The core demo still runs with mock data; its optional online helper is not part of the Phase 2 submission.
 - **Design source:** Figma `https://www.figma.com/design/v807f91eFRfLMrX6VWxm4Y/Untitled?node-id=0-1` — **30 mobile screens + 3 supporting boards**, Android 390×844.
 - **Design system:** Inter throughout; palette `#071329 / #102B55 / #2457A7 / #2878D0 / #36A9E1 / #FFFFFF / #F4F7FB`; type scale 32/24/22/16/14/12/10; spacing 4·8·12·16·20·24·32; radius 8·12·16·20; 20px inset · 14px gap · 48px actions · 44px search · 68px nav; status includes text, never color alone; **light + dark**.
 - **Roles:** Pharmacy Manager · Warehouse/Hub Administrator · Logistics Dispatcher · Delivery Driver.
@@ -54,6 +55,38 @@ flutter build apk --debug   # or `flutter build appbundle`
 - [Design exports](screenshots/design/) (30 PNGs) and the [screen map](screenshots/README.md).
 - Images extracted from the SVG export: [`assets/images/figma-export/`](../assets/images/figma-export/) and the [Bershama logo](../assets/images/bershama_logo.png).
 - [Figma layout, colors, and copy](FIGMA_FIDELITY.md).
+
+## Demo upgrades
+
+- **Open demo accounts** on the splash opens any of the four role dashboards without a password. Use **Account → Switch demo workspace** to change roles without resetting the demo order. **Continue** keeps manual sign-in available.
+- Use the **Language** menu on the splash or in Account for English or Arabic. Arabic uses a right-to-left layout. Product names, shipment IDs, and some demo metadata retain their source labels.
+- From **Warehouse → Inventory**, choose **View in 3D** on a product. Drag the carton or use the rotate and reset buttons. It is a sample carton, not a scan or a packing specification.
+- Open **Help** from a signed-in dashboard. The bundled English/Arabic knowledge base works without a connection. Search by stock item or SKU, or ask where a page is. Only your explicit tap on a local suggestion can open a screen.
+
+### Optional online AI
+
+The default APK works offline and has no relay configured. To enable real AI,
+run the relay with `node server/relay.mjs` and provide `OPENAI_API_KEY`,
+`OPENAI_MODEL`, and a separate random `BERSHAMA_RELAY_TOKEN` of at least 32
+characters through the server environment. Use a model your provider account
+supports. The relay listens on loopback port 8787. Keep it behind a private
+HTTPS reverse proxy with connection, request and body limits; do not expose
+the raw port or log request bodies or authorization headers. Rotate the relay
+token when access changes.
+
+Point a development build at that relay, for example:
+
+```bash
+flutter build apk --debug \
+  --dart-define=BERSHAMA_AI_ENDPOINT=https://relay.example/v1/assistant
+```
+
+In Help, turn on online help explicitly and enter the relay token, **not**
+the upstream provider key. The build has no upstream key. Online mode sends
+the question and language to the configured service; free-text questions can
+contain sensitive details, so don't enter personal, patient, or account data.
+Check your provider's retention settings. The offline helper remains
+available if the relay fails. The app does not execute actions from model text.
 
 ## Integrated app
 

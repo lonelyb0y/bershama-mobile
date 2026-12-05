@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
+
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -71,7 +73,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   children: [
                     for (final option in _StockFilter.values)
                       ChoiceChip(
-                        label: Text(option.label),
+                        label: LText(option.label),
                         selected: _filter == option,
                         onSelected: (_) => setState(() => _filter = option),
                       ),
@@ -80,8 +82,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 const Row(
                   children: [
-                    Expanded(child: Text('MEDICINE / SKU')),
-                    Text('PACK QUANTITIES'),
+                    Expanded(child: LText('MEDICINE / SKU')),
+                    LText('PACK QUANTITIES'),
                   ],
                 ),
                 warehouseGap,
@@ -89,7 +91,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             );
           }
           if (index == products.length + 1) {
-            if (products.isEmpty) return const Text('No matching stock');
+            if (products.isEmpty) return const LText('No matching stock');
             return Text(
               'Available excludes reserved stock · ${products.length} sample SKUs shown.\n'
               '${switch (_filter) {
@@ -153,7 +155,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(label, style: text.bodySmall),
+                                        LText(label, style: text.bodySmall),
                                         Text(
                                           value,
                                           style: label == 'Available'

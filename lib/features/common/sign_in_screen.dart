@@ -8,6 +8,7 @@ import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
+import '../../l10n/app_strings.dart';
 
 /// 02 Sign in. Figma `11:11507`: dark `#040B1A` hero, Bershama logo,
 /// email + password, remember me, forgot password, "Explore the demo workspace".
@@ -91,32 +92,41 @@ class _SignInScreenState extends State<SignInScreen> {
             children: <Widget>[
               const Center(child: AppLogo(height: 48)),
               const SizedBox(height: AppSpacing.xl),
-              Text('Sign in', style: Theme.of(context).textTheme.titleLarge),
+              Text(context.tr('Sign in'), style: theme.textTheme.titleLarge),
               const SizedBox(height: AppSpacing.lg),
               AppTextField(
                 label: 'Work email',
                 hint: 'mariam.adel@alshifa.example',
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                validator: _emailValidator,
+                validator: (value) {
+                  final error = _emailValidator(value);
+                  return error == null ? null : context.tr(error);
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
               AppTextField(
                 label: 'Password',
                 controller: _password,
                 obscureText: true,
-                validator: _passwordValidator,
+                validator: (value) {
+                  final error = _passwordValidator(value);
+                  return error == null ? null : context.tr(error);
+                },
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: <Widget>[
-                  Checkbox(
-                    value: _remember,
-                    onChanged: (v) => setState(() => _remember = v ?? false),
+                  Semantics(
+                    label: context.tr('Remember me'),
+                    child: Checkbox(
+                      value: _remember,
+                      onChanged: (v) => setState(() => _remember = v ?? false),
+                    ),
                   ),
                   Expanded(
                     child: Text(
-                      'Remember me',
+                      context.tr('Remember me'),
                       style: TextStyle(fontSize: 14, color: ink),
                     ),
                   ),
@@ -128,7 +138,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       context,
                       'Demo mode: password reset is not available.',
                     ),
-                    child: const Text('Forgot password?'),
+                    child: Text(context.tr('Forgot password?')),
                   ),
                 ],
               ),
@@ -136,7 +146,7 @@ class _SignInScreenState extends State<SignInScreen> {
               AppButton(label: 'Sign in securely', onPressed: _submit),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Explore the demo workspace',
+                context.tr('Explore the demo workspace'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,

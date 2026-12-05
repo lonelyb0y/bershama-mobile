@@ -10,6 +10,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
 import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/app_notification.dart';
 
 /// 04 Notifications. Live demo order updates and offline stock fixtures.
@@ -82,7 +83,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   'System',
                 ])
                   ChoiceChip(
-                    label: Text(f == 'All' ? 'All (${items.length})' : f),
+                    label: Text(
+                      f == 'All'
+                          ? context.tr(
+                              'All ({count})',
+                              values: {'count': '${items.length}'},
+                            )
+                          : context.tr(f),
+                    ),
                     selected: _filter == f,
                     onSelected: (_) => setState(() => _filter = f),
                   ),
@@ -99,9 +107,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                const Text(
-                  'Today',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                Text(
+                  context.tr('Today'),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 TextButton(
                   style: dark
@@ -116,7 +127,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       'All notifications marked as read',
                     );
                   },
-                  child: const Text('Mark all as read'),
+                  child: Text(context.tr('Mark all as read')),
                 ),
               ],
             ),
@@ -159,21 +170,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    n.title,
+                                    context.tr(n.title),
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleSmall,
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    n.body,
+                                    context.tr(n.body),
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall,
                                   ),
                                   const SizedBox(height: AppSpacing.sm),
                                   Text(
-                                    n.timeLabel,
+                                    context.tr(n.timeLabel),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: accent,

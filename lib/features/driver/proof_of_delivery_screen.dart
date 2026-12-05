@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/app_strings.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -55,7 +58,7 @@ class _DriverProofOfDeliveryScreenState
       showDialog<void>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: const Text('Incomplete proof'),
+          title: const LText('Incomplete proof'),
           scrollable: true,
           content: Text(
             'Enter the recipient, verify cartons and seals, confirm the '
@@ -65,7 +68,7 @@ class _DriverProofOfDeliveryScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialog).pop(),
-              child: const Text('OK'),
+              child: const LText('OK'),
             ),
           ],
         ),
@@ -109,7 +112,7 @@ class _DriverProofOfDeliveryScreenState
               child: TextField(
                 controller: _recipient,
                 decoration: InputDecoration(
-                  labelText: 'Recipient name',
+                  labelText: context.tr('Recipient name'),
                   hintText: order.recipientName,
                   suffixIcon: const Icon(Icons.person_outline),
                 ),
@@ -141,7 +144,7 @@ class _DriverProofOfDeliveryScreenState
                   value: _cashConfirmed,
                   onChanged: (value) =>
                       setState(() => _cashConfirmed = value ?? false),
-                  title: const Text('Cash payment collected'),
+                  title: const LText('Cash payment collected'),
                   subtitle: Text('$expected · Count with recipient'),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -150,9 +153,9 @@ class _DriverProofOfDeliveryScreenState
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Cash collected (EGP)',
-                    hintText: 'Enter amount without commas',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Cash collected (EGP)'),
+                    hintText: context.tr('Enter amount without commas'),
                   ),
                 ),
               ],
@@ -164,7 +167,7 @@ class _DriverProofOfDeliveryScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Recipient signature', style: text.titleSmall),
+              LText('Recipient signature', style: text.titleSmall),
               if (_signatureConfirmed) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Text(
@@ -178,7 +181,7 @@ class _DriverProofOfDeliveryScreenState
               TextButton(
                 onPressed: () =>
                     setState(() => _signatureConfirmed = !_signatureConfirmed),
-                child: Text(
+                child: LText(
                   _signatureConfirmed ? 'Clear' : 'Use sample signature',
                 ),
               ),

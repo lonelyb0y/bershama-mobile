@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/app_strings.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -78,17 +81,23 @@ class PharmacyShell extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Text(
+              LText(
                 'Arriving today',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               TextButton(
+                style: Theme.of(context).brightness == Brightness.dark
+                    ? TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.tertiary,
+                      )
+                    : null,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(AppRoutes.orderList),
-                child: const Text('All orders'),
+                child: const LText('All orders'),
               ),
             ],
           ),
@@ -120,13 +129,13 @@ class PharmacyShell extends StatelessWidget {
               ),
             ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Quick replenishment', style: text.titleMedium),
+          LText('Quick replenishment', style: text.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Reorder your essentials', style: text.titleSmall),
+                LText('Reorder your essentials', style: text.titleSmall),
                 const SizedBox(height: AppSpacing.sm),
                 const Text('Panadol, Augmentin & Glucophage'),
                 const SizedBox(height: AppSpacing.md),

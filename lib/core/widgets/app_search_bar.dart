@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
 import '../theme/app_spacing.dart';
 
 /// 44 px search bar with clear. In-memory filter callback. (Figma `44 px search`)
@@ -35,7 +36,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
         onChanged: widget.onChanged,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: widget.hint,
+          hintText: context.tr(widget.hint),
           prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: _controller.text.isEmpty
               ? null

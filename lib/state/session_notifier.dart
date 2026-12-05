@@ -7,11 +7,21 @@ import '../models/role.dart';
 class SessionNotifier extends ChangeNotifier {
   AppUser? _user;
   ThemeMode _themeMode = ThemeMode.light;
+  Locale? _locale;
 
   AppUser? get user => _user;
   bool get isSignedIn => _user != null;
   Role? get role => _user?.role;
   ThemeMode get themeMode => _themeMode;
+  Locale? get locale => _locale;
+
+  void setLocale(Locale locale) {
+    if (locale.languageCode != 'en' && locale.languageCode != 'ar') return;
+    final selected = Locale(locale.languageCode);
+    if (_locale == selected) return;
+    _locale = selected;
+    notifyListeners();
+  }
 
   void signIn(AppUser user) {
     _user = user;

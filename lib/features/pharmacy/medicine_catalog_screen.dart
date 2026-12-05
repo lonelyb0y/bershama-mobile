@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/app_strings.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
@@ -74,7 +77,7 @@ class _MedicineCatalogScreenState extends State<MedicineCatalogScreen> {
                       'Diabetes',
                     ])
                       ChoiceChip(
-                        label: Text(option),
+                        label: LText(option),
                         selected: _category == option,
                         onSelected: (_) => setState(() => _category = option),
                       ),
@@ -89,11 +92,11 @@ class _MedicineCatalogScreenState extends State<MedicineCatalogScreen> {
                       ),
                     ),
                     PopupMenuButton<String>(
-                      tooltip: 'Sort medicines',
+                      tooltip: context.tr('Sort medicines'),
                       onSelected: (option) => setState(() => _sort = option),
                       itemBuilder: (_) => [
                         for (final option in ['Popular', 'Price ↑', 'Name'])
-                          PopupMenuItem(value: option, child: Text(option)),
+                          PopupMenuItem(value: option, child: LText(option)),
                       ],
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
