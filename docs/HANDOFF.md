@@ -3,6 +3,9 @@
 > Read this first, then the files in §5. Everything below was verified on
 > **2026-12-04** at commit `9e037f3` on `main`.
 
+> This is the original baseline handoff. For the integrated app and current
+> screen list, see the [project docs](README.md) and [screen map](screenshots/README.md).
+
 ## 1. What we are building
 
 Flutter **UI-only** implementation of the 30 approved Figma screens for **Bershama**,
@@ -52,7 +55,7 @@ route. Creating the file and registering the route is part of each task.
 
 **The `read` tool can open PNGs in this environment.** Open the screen's PNG and
 copy its layout, copy, spacing and colors exactly. Do not guess from memory. Figma
-file: `v807f91eFRfLMrX6VWxm4Y`, page `0:1` (link in `README.md`).
+file: `v807f91eFRfLMrX6VWxm4Y`, page `0:1` (link in the [docs index](README.md)).
 
 Useful facts already extracted: root `#F4F7FB`; hero `#071329` (sign-in `#040B1A`);
 ink `#14243D`; slate `#65758B`; primary `#2457A7`; cyan `#36A9E1`; hero subtitle

@@ -7,6 +7,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
 import '../../data/mock/mock_users.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/app_user.dart';
 import '../../models/role.dart';
 import '../../state/session_notifier.dart';
@@ -25,34 +26,30 @@ class RoleSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final ink = dark ? colors.onSurface : AppColors.ink;
+    final slate = dark ? colors.onSurfaceVariant : AppColors.slate;
+    final accent = dark ? colors.tertiary : AppColors.primaryBlue;
     return FigmaScreenScaffold(
       eyebrow: 'COMMON · DEMO WORKSPACE',
-      title: 'Choose your workspace',
-      subtitle: 'One connected operation. Four focused roles.',
-      body: Column(
+      title: context.tr('Choose your workspace'),
+      subtitle: context.tr('One connected operation. Four focused roles.'),
+      showBack: true,
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.screenInset),
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenInset,
-              AppSpacing.lg,
-              AppSpacing.screenInset,
-              0,
-            ),
-            child: Text(
+          Text(
+            context.tr(
               'Demo access includes all four roles. Each workspace shows a different stage of the same order.',
-              style: TextStyle(fontSize: 14, color: AppColors.slate),
             ),
+            style: TextStyle(fontSize: 14, color: slate),
           ),
           const SizedBox(height: AppSpacing.md),
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenInset,
-              ),
-              itemCount: Role.values.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (context, i) {
-                final role = Role.values[i];
+          for (final role in Role.values) ...[
+            Builder(
+              builder: (context) {
                 final demo = _demoFor(role);
                 return AppCard(
                   onTap: () => _continue(context, demo),
@@ -65,11 +62,11 @@ class RoleSelectionScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              role.title,
+                              context.tr(role.title),
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             Text(
-                              _descriptions[role] ?? '',
+                              context.tr(_descriptions[role] ?? ''),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                             const SizedBox(height: AppSpacing.xs),
@@ -78,38 +75,39 @@ class RoleSelectionScreen extends StatelessWidget {
                                   ? demo.name
                                   : '${demo.name} · ${demo.workplace}',
                               style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(color: AppColors.primaryBlue),
+                                  ?.copyWith(color: accent),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? Icons.chevron_left
+                            : Icons.chevron_right,
+                      ),
                     ],
                   ),
                 );
               },
             ),
-          ),
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.screenInset),
-            child: Column(
-              children: <Widget>[
-                Text(
-                  'Permissions follow your role',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Demo role switching is for review only. Production access is organization controlled.',
-                  style: TextStyle(fontSize: 14, color: AppColors.slate),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+            const SizedBox(height: AppSpacing.md),
+          ],
+          Text(
+            context.tr('Permissions follow your role'),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: ink,
             ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            context.tr(
+              'Demo role switching is for review only. Production access is organization controlled.',
+            ),
+            style: TextStyle(fontSize: 14, color: slate),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -131,7 +129,8 @@ class RoleSelectionScreen extends StatelessWidget {
 
   void _continue(BuildContext context, AppUser user) {
     context.read<SessionNotifier>().signIn(user);
-    Navigator.of(context)
-        .pushReplacementNamed(AppRouter.dashboardFor(user.role));
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRouter.dashboardFor(user.role), (_) => false);
   }
 }

@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_language_menu.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
+import '../../data/mock/mock_users.dart';
+import '../../l10n/app_strings.dart';
 import '../../state/session_notifier.dart';
 
 /// 05 Account & security. Copy from Figma `11:11698`. Theme toggle + sign out.
@@ -16,12 +20,14 @@ class AccountSecurityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final session = context.watch<SessionNotifier>();
-    final user = session.user;
+    final user = session.user ?? mockUsers.first;
+    final workplace = user.workplace.trim();
 
     return FigmaScreenScaffold(
-      eyebrow: 'PHARMACY · DEMO WORKSPACE',
+      eyebrow: '${user.role.shortLabel} · DEMO WORKSPACE',
       title: 'Account & security',
       subtitle: 'Manage your professional workspace',
+      showBack: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenInset,
@@ -39,26 +45,29 @@ class AccountSecurityScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
+                      Text(user.name, style: theme.textTheme.titleMedium),
                       Text(
-                        user?.name ?? 'Dr. Mariam Adel',
-                        style: theme.textTheme.titleMedium,
+                        workplace.isEmpty
+                            ? context.tr(user.role.title)
+                            : '${context.tr(user.role.title)} · $workplace',
+                        style: theme.textTheme.bodySmall,
                       ),
-                      Text(
-                        'Pharmacy Manager · Al Shifa Pharmacy',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const Text(
-                        'mariam.adel@alshifa.example',
-                        style: TextStyle(fontSize: 14, color: AppColors.slate),
-                      ),
+                      if (user.email.trim().isNotEmpty)
+                        Text(
+                          user.email,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.slate,
+                          ),
+                        ),
                       const SizedBox(height: AppSpacing.sm),
-                      const Row(
+                      const Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
                         children: <Widget>[
                           _Tag(
                             label: 'Verified account',
                             color: AppColors.delivered,
                           ),
-                          SizedBox(width: AppSpacing.sm),
                           _Tag(
                             label: 'Demo profile',
                             color: AppColors.primaryBlue,
@@ -72,7 +81,7 @@ class AccountSecurityScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Text('Security', style: theme.textTheme.titleMedium),
+          Text(context.tr('Security'), style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.md),
           const AppCard(
             child: Column(
@@ -88,14 +97,18 @@ class AccountSecurityScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Text('Workspace preferences', style: theme.textTheme.titleMedium),
+          Text(
+            context.tr('Workspace preferences'),
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.md),
           AppCard(
             child: Column(
               children: <Widget>[
-                const _Row(
+                _Row(
                   title: 'Language',
-                  subtitle: 'English · Egypt (EGP)',
+                  subtitle: context.isArabic ? 'العربية' : 'English',
+                  trailing: const AppLanguageMenu(),
                 ),
                 const Divider(height: AppSpacing.xl),
                 const _Row(
@@ -103,20 +116,32 @@ class AccountSecurityScreen extends StatelessWidget {
                   subtitle: 'Order and stock updates',
                 ),
                 const Divider(height: AppSpacing.xl),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Dark theme'),
-                  subtitle: const Text('Light / dark (B.3)'),
-                  value: session.themeMode == ThemeMode.dark,
-                  onChanged: session.toggleDark,
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(context.tr('Dark theme')),
+                    subtitle: Text(context.tr('Light / dark (B.3)')),
+                    value: session.themeMode == ThemeMode.dark,
+                    onChanged: session.toggleDark,
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.switch_account_outlined),
+            label: Text(context.tr('Switch demo workspace')),
+            onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
+              AppRoutes.roleSelection,
+              ModalRoute.withName(AppRouter.dashboardFor(user.role)),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           FilledButton.icon(
             icon: const Icon(Icons.logout),
-            label: const Text('Sign out'),
+            label: Text(context.tr('Sign out')),
             onPressed: () {
               context.read<SessionNotifier>().signOut();
               Navigator.of(context)
@@ -143,7 +168,7 @@ class _Tag extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        label,
+        context.tr(label),
         style: TextStyle(
           fontSize: 12,
           color: color,
@@ -168,10 +193,13 @@ class _Row extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                context.tr(title),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const SizedBox(height: 4),
               Text(
-                subtitle,
+                context.tr(subtitle),
                 style: const TextStyle(fontSize: 14, color: AppColors.slate),
               ),
             ],

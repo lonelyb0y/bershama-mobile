@@ -35,6 +35,7 @@ void main() {
     final order = await repo.fetchById('#BS-261104-0842');
     expect(order, isNotNull);
     expect(order!.totalEgp, 4050);
-    expect(order.status, OrderStatus.inTransit);
+    expect(order.status, OrderStatus.confirmed);
+    expect(order.lifecycle, OrderLifecycle.submitted);
   });
 }

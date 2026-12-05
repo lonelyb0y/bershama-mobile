@@ -17,7 +17,8 @@ enum OrderLifecycle {
   submitted('Submitted'),
   prepared('Prepared'),
   dispatched('Dispatched'),
-  delivered('Delivered');
+  delivered('Delivered'),
+  problemReported(problemReportedLabel);
 
   const OrderLifecycle(this.label);
   final String label;

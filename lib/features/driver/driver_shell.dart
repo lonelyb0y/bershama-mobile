@@ -1,32 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/app_bottom_nav.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
+import '../../data/repositories/order_repository.dart';
+import '../../models/order_status.dart';
+import 'driver_ui.dart';
 
 /// Screen 25 — Today dashboard. Copy/values from Figma `11:13337`.
 class DriverShell extends StatelessWidget {
   const DriverShell({super.key});
 
-  static const List<String> _routes = <String>[
-    AppRoutes.driverDashboard,
-    AppRoutes.assignedRoute,
-    AppRoutes.currentStop,
-    AppRoutes.account,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final repository = context.watch<OrderRepository>();
+    final order = driverOrder(repository, AppConstants.sharedOrderId);
+    final lifecycle = order?.lifecycle;
+    final released = lifecycle == OrderLifecycle.dispatched;
+    final sampleForecast = repository.hasSampleDeliveryForecast;
+    final delivered = lifecycle == OrderLifecycle.delivered;
+    final reported = lifecycle == OrderLifecycle.problemReported;
+    final waiting = !released && !delivered && !reported;
+    final assignment = repository.assignment;
+    final vehicle = assignment?.vehicleId ?? AppConstants.sharedVehicle;
+    final routeId = assignment?.routeId ?? AppConstants.sharedRouteId;
+    final shiftCash = AppConstants.formatEgp(
+      driverPreviousCash + (repository.proof?.cashCollectedEgp ?? 0),
+    ).replaceFirst(RegExp(r'\.00$'), '');
     return FigmaScreenScaffold(
-      eyebrow: 'DRIVER · DEMO WORKSPACE',
+      eyebrow: driverEyebrow,
       title: 'Let’s deliver, Ahmed',
-      subtitle: 'Cairo East · CAI-214 · Shift ends 17:00',
+      subtitle: waiting
+          ? 'Cairo East · Shift ends 17:00'
+          : 'Cairo East · $vehicle · Shift ends 17:00',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenInset,
@@ -35,104 +48,143 @@ class DriverShell extends StatelessWidget {
           AppSpacing.xl,
         ),
         children: <Widget>[
-          const Text(
-            'YOUR ROUTE TODAY · CE-04',
-            style: TextStyle(fontSize: 14, color: AppColors.heroSubtitle),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text('Next stop: Al Shifa', style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'Nasr City · ETA 12:15 · 6.8 km away',
-            style: TextStyle(fontSize: 14, color: AppColors.cyan),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          const Row(
-            children: <Widget>[
-              FigmaKpi(
-                label: 'Stops completed',
-                value: '1 / 3',
-                caption: '2 remaining today',
-              ),
-              SizedBox(width: AppSpacing.md),
-              FigmaKpi(
-                label: 'Cash collected',
-                value: 'EGP 2,180',
-                caption: '1 signed receipt',
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text('Current delivery', style: theme.textTheme.titleMedium),
-              TextButton(
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(AppRoutes.assignedRoute),
-                child: const Text('View route'),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const AppCard(
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.darkBlue,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
+              children: [
                 Text(
-                  'Al Shifa Pharmacy',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  'YOUR ROUTE TODAY · $routeId',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.heroSubtitle,
+                  ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
-                  '18 Abbas El Akkad St, Nasr City',
-                  style: TextStyle(fontSize: 14, color: AppColors.slate),
+                  waiting
+                      ? driverWaiting
+                      : released
+                      ? 'Next stop: Al Shifa'
+                      : 'Next stop: $driverNextStop',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppColors.white,
+                  ),
                 ),
-                SizedBox(height: AppSpacing.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      'Order / shipment',
-                      style: TextStyle(fontSize: 14, color: AppColors.slate),
-                    ),
-                    Text(
-                      '#0842 / SH-1104-27',
-                      style: TextStyle(fontSize: 14, color: AppColors.ink),
-                    ),
-                  ],
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  waiting
+                      ? driverWaitingDetail
+                      : released
+                      ? sampleForecast
+                            ? 'Nasr City · ETA 12:15 · 6.8 km away'
+                            : 'Delivery window · ${repository.deliverySlot}\n'
+                                  '${AppConstants.etaUnavailable}'
+                      : driverNextAddressLabel(sampleForecast),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.cyan,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: 'Open current stop',
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.currentStop),
+          if (!waiting) ...[
+            driverGap,
+            Row(
+              children: <Widget>[
+                FigmaKpi(
+                  label: 'Stops completed',
+                  value: delivered ? '2 / 3' : '1 / 3',
+                  caption: released ? '2 remaining today' : '1 remaining today',
+                ),
+                const SizedBox(width: AppSpacing.md),
+                FigmaKpi(
+                  label: 'Cash collected',
+                  value: shiftCash,
+                  caption: delivered ? '2 signed receipts' : '1 signed receipt',
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Current delivery',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              TextButton(
+                style: theme.brightness == Brightness.dark
+                    ? TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.tertiary,
+                      )
+                    : null,
+                onPressed: () => openDriverRoute(context),
+                child: const Text('View route'),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Trip: ${AppConstants.sharedVehicle} · ${AppConstants.sharedRouteName}',
-            style: theme.textTheme.bodySmall,
-          ),
+          if (order != null && !waiting) ...[
+            driverGap,
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(order.pharmacyName, style: theme.textTheme.titleMedium),
+                  Text(driverAddress, style: theme.textTheme.bodySmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  const DriverPair(
+                    'Order / shipment',
+                    '#0842 / ${AppConstants.sharedShipmentId}',
+                  ),
+                  DriverPair(
+                    'Packages',
+                    '${order.cartons} cartons · ${order.weightKg} kg',
+                  ),
+                  if (reported) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text('Problem Reported · ${repository.problemReason}'),
+                  ],
+                  if (released || delivered) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: AppButton(
+                        label: released ? 'Open current stop' : 'View receipt',
+                        icon: released
+                            ? Icons.near_me_outlined
+                            : Icons.receipt_long_outlined,
+                        onPressed: () => openDriverOrder(
+                          context,
+                          released
+                              ? AppRoutes.currentStop
+                              : AppRoutes.completedReceipt,
+                          order.id,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            driverGap,
+            const AppCard(
+              child: Text(
+                'Vehicle check complete · Cargo 21.4°C · Ambient range 15–25°C',
+              ),
+            ),
+          ],
+          driverGap,
+          Text('Demo driver workspace', style: theme.textTheme.bodySmall),
         ],
       ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: 0,
-        items: const <AppNavItem>[
-          AppNavItem(icon: Icons.today_outlined, label: 'Today'),
-          AppNavItem(icon: Icons.route_outlined, label: 'Route'),
-          AppNavItem(icon: Icons.location_on_outlined, label: 'Stop'),
-          AppNavItem(icon: Icons.person_outline, label: 'Account'),
-        ],
-        onTap: (i) {
-          final route = _routes[i];
-          if (route != AppRoutes.driverDashboard) {
-            Navigator.of(context).pushNamed(route);
-          }
-        },
-      ),
+      bottomNavigationBar: const DriverNavigation(index: 0),
     );
   }
 }

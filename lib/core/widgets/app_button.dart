@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
+
 /// Reusable 48 px action button. Primary (default) / secondary. Disabled when
 /// [onPressed] is null. Optional loading. (2.4)
 class AppButton extends StatelessWidget {
@@ -34,7 +36,9 @@ class AppButton extends StatelessWidget {
                 Icon(icon, size: 18),
                 const SizedBox(width: 8),
               ],
-              Flexible(child: Text(label, textAlign: TextAlign.center)),
+              Flexible(
+                child: Text(context.tr(label), textAlign: TextAlign.center),
+              ),
             ],
           );
 

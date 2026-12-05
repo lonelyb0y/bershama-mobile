@@ -1,32 +1,34 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
+
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/app_bottom_nav.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/figma_screen_scaffold.dart';
-import '../../core/widgets/status_chip.dart';
+import '../../data/repositories/order_repository.dart';
+import 'pharmacy_ui.dart';
 
 /// Screen 06 — Pharmacy Dashboard. Copy/values from Figma `11:11789`.
 class PharmacyShell extends StatelessWidget {
   const PharmacyShell({super.key});
 
-  static const List<String> _routes = <String>[
-    AppRoutes.pharmacyDashboard,
-    AppRoutes.medicineCatalog,
-    AppRoutes.orderList,
-    AppRoutes.account,
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final order = context.watch<OrderRepository>().byId(
+      AppConstants.sharedOrderId,
+    );
+    final text = Theme.of(context).textTheme;
     return FigmaScreenScaffold(
       eyebrow: 'PHARMACY · DEMO WORKSPACE',
       title: 'Good morning, Mariam',
       subtitle: 'Al Shifa Pharmacy · Nasr City',
+      showBack: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenInset,
@@ -35,19 +37,32 @@ class PharmacyShell extends StatelessWidget {
           AppSpacing.xl,
         ),
         children: <Widget>[
-          const Text(
-            'YOUR PHARMACY, CONNECTED',
-            style: TextStyle(fontSize: 14, color: AppColors.heroSubtitle),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Supply with confidence.',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'Next delivery today · 12:15',
-            style: TextStyle(fontSize: 14, color: AppColors.cyan),
+          DecoratedBox(
+            decoration: const BoxDecoration(color: AppColors.darkBlue),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'YOUR PHARMACY, CONNECTED',
+                    style: text.labelLarge?.copyWith(
+                      color: AppColors.heroSubtitle,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Supply with confidence.',
+                    style: text.titleLarge?.copyWith(color: AppColors.white),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Demo wholesale procurement',
+                    style: text.bodyMedium?.copyWith(color: AppColors.cyan),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
           const Row(
@@ -66,76 +81,76 @@ class PharmacyShell extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Text(
+              LText(
                 'Arriving today',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               TextButton(
+                style: Theme.of(context).brightness == Brightness.dark
+                    ? TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.tertiary,
+                      )
+                    : null,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(AppRoutes.orderList),
-                child: const Text('All orders'),
+                child: const LText('All orders'),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          if (order != null)
+            AppCard(
+              onTap: () => Navigator.of(context).pushNamed(
+                AppRoutes.orderTracking,
+                arguments: AppRoutes.orderArgs(AppConstants.sharedOrderId),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Expanded(child: Text(order.id, style: text.titleSmall)),
+                      PharmacyOrderStatus(status: order.status),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    '${order.createdAtLabel} · ${order.itemCount} items · ${order.packCount} packs',
+                    style: text.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(egp(order.totalEgp), style: text.titleMedium),
+                ],
+              ),
+            ),
+          const SizedBox(height: AppSpacing.lg),
+          LText('Quick replenishment', style: text.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
           AppCard(
-            onTap: () =>
-                Navigator.of(context).pushNamed(AppRoutes.orderTracking),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      AppConstants.sharedOrderId,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const StatusChip(
-                      label: 'In transit',
-                      color: AppColors.inTransit,
-                    ),
-                  ],
-                ),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LText('Reorder your essentials', style: text.titleSmall),
                 const SizedBox(height: AppSpacing.sm),
-                const Text(
-                  'Today, 09:15 · 3 items · 45 packs',
-                  style: TextStyle(fontSize: 14, color: AppColors.slate),
-                ),
+                const Text('Panadol, Augmentin & Glucophage'),
                 const SizedBox(height: AppSpacing.md),
-                Text(
-                  AppConstants.sharedOrderCod,
-                  style: Theme.of(context).textTheme.titleMedium,
+                AppButton(
+                  label: 'Explore medicine catalog',
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pushNamed(AppRoutes.medicineCatalog),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: 'Explore medicine catalog',
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.medicineCatalog),
-          ),
         ],
       ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: 0,
-        items: const <AppNavItem>[
-          AppNavItem(icon: Icons.home, label: 'Home'),
-          AppNavItem(icon: Icons.medical_services_outlined, label: 'Catalog'),
-          AppNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-          AppNavItem(icon: Icons.person_outline, label: 'Account'),
-        ],
-        onTap: (i) {
-          final route = _routes[i];
-          if (route != AppRoutes.pharmacyDashboard) {
-            Navigator.of(context).pushNamed(route);
-          }
-        },
-      ),
+      bottomNavigationBar: const PharmacyNav(index: 0),
     );
   }
 }

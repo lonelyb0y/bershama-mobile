@@ -21,13 +21,14 @@ void main() {
   });
 
   test(
-    'order lifecycle order is Submitted -> Prepared -> Dispatched -> Delivered',
+    'order lifecycle includes delivery and problem reporting as outcomes',
     () {
       expect(OrderLifecycle.values.map((e) => e.name).toList(), [
         'submitted',
         'prepared',
         'dispatched',
         'delivered',
+        'problemReported',
       ]);
     },
   );

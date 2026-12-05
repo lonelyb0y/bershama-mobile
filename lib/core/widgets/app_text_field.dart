@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
+
 /// Reusable input with label/hint/error + validator. (2.4 / 2.5)
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -40,8 +42,8 @@ class AppTextField extends StatelessWidget {
       maxLines: maxLines,
       enabled: enabled,
       decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: label == null ? null : context.tr(label!),
+        hintText: hint == null ? null : context.tr(hint!),
         helperText: helper,
         errorText: errorText,
       ),

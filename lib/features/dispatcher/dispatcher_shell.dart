@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_nav.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/figma_screen_scaffold.dart';
+import '../../core/widgets/figma_screen_scaffold.dart' show FigmaKpi;
 import '../../core/widgets/status_chip.dart';
+import '../../data/repositories/order_repository.dart';
+import 'dispatcher_ui.dart';
 
 /// Screen 20 — Fleet control. Copy/values from Figma `11:12912`.
 class DispatcherShell extends StatelessWidget {
@@ -23,8 +27,11 @@ class DispatcherShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return FigmaScreenScaffold(
-      eyebrow: 'DISPATCHER · DEMO WORKSPACE',
+    final repository = context.watch<OrderRepository>();
+    const id = AppConstants.sharedOrderId;
+    final order = repository.byId(id);
+    final ready = order != null && canAssignShipment(repository, order);
+    return DispatcherPage(
       title: 'Cairo fleet control',
       subtitle: 'Salma Nabil · Wednesday operations',
       body: ListView(
@@ -35,18 +42,18 @@ class DispatcherShell extends StatelessWidget {
           AppSpacing.xl,
         ),
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
-              FigmaKpi(
+              const FigmaKpi(
                 label: 'Vehicles on route',
                 value: '08 / 12',
                 caption: '4 available at hub',
               ),
-              SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.md),
               FigmaKpi(
                 label: 'Pending dispatch',
-                value: '07',
-                caption: '2 priority shipments',
+                value: ready ? '01' : '00',
+                caption: 'Shared demo queue',
               ),
             ],
           ),
@@ -93,7 +100,7 @@ class DispatcherShell extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const AppCard(
+          AppCard(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
@@ -102,21 +109,19 @@ class DispatcherShell extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'SH-1104-27',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                        AppConstants.sharedShipmentId,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      if (order != null)
+                        Text(
+                          '${order.pharmacyName} · ${dispatcherCargo(order)}',
+                          style: theme.textTheme.bodySmall,
                         ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Al Shifa · 3 cartons · ETA 12:15',
-                        style: TextStyle(fontSize: 14, color: AppColors.slate),
-                      ),
                     ],
                   ),
                 ),
-                StatusChip(label: 'Priority', color: AppColors.warning),
+                const StatusChip(label: 'Priority', color: AppColors.warning),
               ],
             ),
           ),
@@ -126,9 +131,16 @@ class DispatcherShell extends StatelessWidget {
             onPressed: () =>
                 Navigator.of(context).pushNamed(AppRoutes.assignmentQueue),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: 'Routes',
+            variant: AppButtonVariant.secondary,
+            onPressed: () =>
+                openDispatcherOrder(context, AppRoutes.routePlan, id),
+          ),
         ],
       ),
-      bottomNavigationBar: AppBottomNav(
+      navigation: AppBottomNav(
         currentIndex: 0,
         items: const <AppNavItem>[
           AppNavItem(icon: Icons.local_shipping_outlined, label: 'Fleet'),
@@ -138,7 +150,9 @@ class DispatcherShell extends StatelessWidget {
         ],
         onTap: (i) {
           final route = _routes[i];
-          if (route != AppRoutes.dispatcherFleet) {
+          if (route == AppRoutes.shipmentMonitoring) {
+            openDispatcherOrder(context, route, id);
+          } else if (route != AppRoutes.dispatcherFleet) {
             Navigator.of(context).pushNamed(route);
           }
         },

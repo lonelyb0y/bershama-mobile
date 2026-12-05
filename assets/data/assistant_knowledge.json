@@ -1,0 +1,83 @@
+{
+  "medicineAliases": {
+    "PND-500-24": ["panadol", "بنادول", "بانادول", "بانادول ادفانس"],
+    "AUG-1G-14": ["أوجمنتين", "اوجمانتين", "أوغمنتين", "أوجمينتين"],
+    "GLU-500-50": ["جلوكوفاج", "جلوكو فاج", "غلوكوفاج"],
+    "AMX-500-21": ["أموكسيسيلين", "أموكسيسلين", "اموكسيلين"],
+    "IBP-400-10": ["إيبوبروفين", "ايبوبروفين", "ايبروفين"],
+    "MET-850-30": ["ميتفورمين", "متفورمين"],
+    "OMP-20-14": ["أوميبرازول", "أومبرازول", "اوميبرازول"],
+    "CET-10-10": ["سيتيريزين", "سيتريزين"]
+  },
+  "medicalPhrases": [
+    "dose", "dosage", "how much should i take", "can i take", "should i take",
+    "can i give", "side effect", "side effects", "interactions", "overdose",
+    "for pain", "for headache", "for a headache", "fever", "pregnant", "pregnancy",
+    "safe for", "medical advice", "prescribe", "prescription", "treat", "cure",
+    "جرعة", "الجرعة", "جرعات", "آثار جانبية", "اعراض جانبية", "الأعراض الجانبية",
+    "تداخلات", "علاج", "لعلاج", "يعالج", "صداع", "للصداع", "حمى", "للحمى",
+    "آمن", "حامل", "الحمل", "للأطفال", "هل اخذ", "هل أتناول", "اخد كام"
+  ],
+  "topics": [
+    {
+      "destination": "inventory",
+      "aliases": ["inventory", "view stock", "stock levels", "what is in stock", "what’s in stock", "المخزون", "عرض المخزون", "الجرد"],
+      "prompt": {"en": "Where is the inventory?", "ar": "أين تجد المخزون؟"},
+      "message": {"en": "Inventory shows available demo packs by product. Search by product name or SKU; demo quantities are not live stock.", "ar": "يعرض المخزون عدد العبوات المتاحة في التجربة لكل صنف. ابحث بالاسم أو برمز الصنف؛ الأعداد ليست مباشرة."}
+    },
+    {
+      "destination": "batches",
+      "aliases": ["batch", "batches", "fefo", "expiry", "expiration", "دفعة", "الدفعات", "الصلاحية", "التشغيلات"],
+      "prompt": {"en": "Show Panadol batches", "ar": "اعرض دفعات بانادول"},
+      "message": {"en": "In Inventory, select a product to see eligible batches and their expiry dates. FEFO means first expiry, first out.", "ar": "اختر صنفًا من المخزون لرؤية الدفعات المؤهلة وتواريخ صلاحيتها. يُصرف الأقرب انتهاءً أولًا."}
+    },
+    {
+      "destination": "catalog",
+      "aliases": ["catalog", "catalogue", "browse medicines", "browse products", "الكتالوج", "كتالوج", "دليل الأصناف"],
+      "prompt": {"en": "Where is the catalog?", "ar": "أين الكتالوج؟"},
+      "message": {"en": "Browse the demo catalog by product name or SKU. Product pages show pack and availability information, not medical advice.", "ar": "تصفّح الكتالوج التجريبي بالاسم أو برمز الصنف. تعرض صفحات الأصناف معلومات العبوات والتوفر، لا نصائح طبية."}
+    },
+    {
+      "destination": "orders",
+      "aliases": ["orders", "my order", "order history", "track an order", "order tracking", "الطلبات", "طلباتي", "تتبع الطلب", "سجل الطلبات"],
+      "prompt": {"en": "Where are my orders?", "ar": "أين طلباتي؟"},
+      "message": {"en": "Open Orders to see the demo order history. Select an order there to read its status; the demo does not predict delivery times.", "ar": "افتح الطلبات للاطلاع على السجل التجريبي. اختر طلبًا لمعرفة حالته؛ التجربة لا تتنبأ بأوقات التسليم."}
+    },
+    {
+      "destination": "queue",
+      "aliases": ["assignment queue", "dispatch queue", "queue", "pending shipments", "قائمة الانتظار", "طابور الشحنات", "الشحنات المعلقة"],
+      "prompt": {"en": "Where is the dispatch queue?", "ar": "أين قائمة انتظار الشحنات؟"},
+      "message": {"en": "The assignment queue shows shipments handed off by the warehouse. Opening it here does not assign or release a shipment.", "ar": "تعرض قائمة الانتظار الشحنات التي سلّمها المخزن. فتحها من هنا لا يعيّن شحنة ولا يطلق مسارها."}
+    },
+    {
+      "destination": "routePlan",
+      "aliases": ["route plan", "route planning", "dispatch route", "خطة المسار", "تخطيط المسار", "مسار الشحنة"],
+      "prompt": {"en": "Where is the route plan?", "ar": "أين خطة المسار؟"},
+      "message": {"en": "The demo route plan shows the planned stops and shipment details. Reviewing it here does not release the route.", "ar": "تعرض خطة المسار التجريبية المحطات المخططة وتفاصيل الشحنة. مراجعتها من هنا لا تطلق المسار."}
+    },
+    {
+      "destination": "driverRoute",
+      "aliases": ["assigned route", "my route", "driver route", "route stops", "مساري", "مسار السائق", "المسار المخصص", "محطات المسار"],
+      "prompt": {"en": "Where is my assigned route?", "ar": "أين مساري المخصص؟"},
+      "message": {"en": "My route lists the demo stops. Once Dispatch releases the route, you can open the current stop there.", "ar": "يعرض «مساري» المحطات التجريبية. بعد إطلاق المسار من قسم التوزيع يمكنك فتح المحطة الحالية من هناك."}
+    },
+    {
+      "destination": "currentStop",
+      "aliases": ["current stop", "next stop", "المحطة الحالية", "المحطة التالية", "التوقف الحالي"],
+      "prompt": {"en": "Where is my current stop?", "ar": "أين المحطة الحالية؟"},
+      "message": {"en": "The current stop shows the address and delivery window for the released demo route.", "ar": "تعرض المحطة الحالية العنوان ونافذة التسليم للمسار التجريبي بعد إطلاقه."}
+    },
+    {
+      "destination": "account",
+      "aliases": ["account", "my profile", "settings", "الحساب", "حسابي", "ملفي الشخصي", "الإعدادات"],
+      "prompt": {"en": "Where is my account?", "ar": "أين حسابي؟"},
+      "message": {"en": "Open Account & security to review your demo profile and app preferences.", "ar": "افتح الحساب والأمان لمراجعة ملفك التجريبي وتفضيلات التطبيق."}
+    },
+    {
+      "destination": "notifications",
+      "aliases": ["notifications", "notification", "alerts", "الإشعارات", "إشعارات", "التنبيهات"],
+      "prompt": {"en": "Where are notifications?", "ar": "أين الإشعارات؟"},
+      "message": {"en": "Open Notifications to read your demo updates.", "ar": "افتح الإشعارات لقراءة تحديثات التجربة."}
+    }
+  ]
+}
