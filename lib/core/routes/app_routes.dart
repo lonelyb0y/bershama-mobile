@@ -4,6 +4,8 @@ abstract final class AppRoutes {
   // ---- Common (01-05) ----
   static const String splash = '/splash'; // 01 Branded splash
   static const String signIn = '/sign-in'; // 02 Sign in
+  // Demo-only supplement, not part of the 30 approved Figma screens.
+  static const String signUp = '/sign-up';
   static const String roleSelection = '/role-selection'; // 03 Role selection
   static const String notifications = '/notifications'; // 04 Notifications
   static const String account = '/account'; // 05 Account & security

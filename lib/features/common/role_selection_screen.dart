@@ -128,7 +128,17 @@ class RoleSelectionScreen extends StatelessWidget {
   };
 
   void _continue(BuildContext context, AppUser user) {
-    context.read<SessionNotifier>().signIn(user);
+    final profile = ModalRoute.of(context)?.settings.arguments;
+    final selectedUser = profile is AppUser
+        ? AppUser(
+            name: profile.name,
+            email: profile.email,
+            role: user.role,
+            workplace: profile.workplace,
+            id: profile.id,
+          )
+        : user;
+    context.read<SessionNotifier>().signIn(selectedUser);
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(AppRouter.dashboardFor(user.role), (_) => false);
