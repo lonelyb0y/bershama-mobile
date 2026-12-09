@@ -174,6 +174,24 @@ class _SignInScreenState extends State<SignInScreen> {
                 )
               else
                 demoButton,
+              const SizedBox(height: AppSpacing.sm),
+              Center(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      context.tr('New to Bershama?'),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.signUp),
+                      child: Text(context.tr('Create account')),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.lg),
               Center(
                 child: Text(

@@ -4,6 +4,7 @@ import '../../features/common/account_security_screen.dart';
 import '../../features/common/notifications_screen.dart';
 import '../../features/common/role_selection_screen.dart';
 import '../../features/common/sign_in_screen.dart';
+import '../../features/common/sign_up_screen.dart';
 import '../../features/common/splash_screen.dart';
 import '../../features/dispatcher/assignment_queue_screen.dart';
 import '../../features/dispatcher/dispatcher_shell.dart';
@@ -45,6 +46,8 @@ abstract final class AppRouter {
         return _page(const SplashScreen(), settings);
       case AppRoutes.signIn:
         return _page(const SignInScreen(), settings);
+      case AppRoutes.signUp:
+        return _page(const SignUpScreen(), settings);
       case AppRoutes.roleSelection:
         return _page(const RoleSelectionScreen(), settings);
       case AppRoutes.notifications:

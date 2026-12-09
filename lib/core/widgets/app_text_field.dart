@@ -13,7 +13,9 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.validator,
     this.keyboardType = TextInputType.text,
+    this.textInputAction,
     this.obscureText = false,
+    this.suffixIcon,
     this.onChanged,
     this.maxLines = 1,
     this.enabled = true,
@@ -26,7 +28,9 @@ class AppTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String? Function(String?)? validator;
   final TextInputType keyboardType;
+  final TextInputAction? textInputAction;
   final bool obscureText;
+  final Widget? suffixIcon;
   final ValueChanged<String>? onChanged;
   final int maxLines;
   final bool enabled;
@@ -37,6 +41,7 @@ class AppTextField extends StatelessWidget {
       controller: controller,
       validator: validator,
       keyboardType: keyboardType,
+      textInputAction: textInputAction,
       obscureText: obscureText,
       onChanged: onChanged,
       maxLines: maxLines,
@@ -46,6 +51,7 @@ class AppTextField extends StatelessWidget {
         hintText: hint == null ? null : context.tr(hint!),
         helperText: helper,
         errorText: errorText,
+        suffixIcon: suffixIcon,
       ),
     );
   }
